@@ -5,6 +5,8 @@
 from pathlib import Path
 import os
 import sys
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import bpy
 
@@ -14,6 +16,23 @@ prefs = bpy.ops.preferences
 scripts = Path(os.environ["BLENDER_USER_SCRIPTS"])
 assert Path(bpy.utils.user_resource("SCRIPTS")).resolve() == scripts.resolve()
 module = scripts / "addons" / name
+
+
+def check_about(repo_label):
+    from blender_ai_studio import bl_info, ui
+    panel = Mock()
+    column = panel.layout.column.return_value
+    author, project = SimpleNamespace(), SimpleNamespace()
+    column.operator.side_effect = (author, project)
+    ui.BAS_PT_about.draw(panel, bpy.context)
+    assert [call.kwargs["text"] for call in column.operator.call_args_list] == ["@eveing-stack", repo_label]
+    assert author.url == "https://github.com/eveing-stack"
+    assert project.url == author.url + "/blender-ai-studio"
+    assert bl_info["author"] == "EVEING (@eveing-stack)"
+    assert bl_info["doc_url"].startswith(project.url + "/blob/")
+    assert column.label.call_args_list[0].kwargs["text"].endswith("%d.%d.%d" % bl_info["version"])
+
+
 if args[0] == "install":
     assert not module.exists()
     assert "FINISHED" in prefs.addon_install(filepath=args[1], overwrite=False)
@@ -27,8 +46,10 @@ if args[0] == "install":
     prefs_view.language = "zh_HANS"
     ui.update()
     assert wm.bas_language == "AUTO" and ui.tr("已暂停") == "已暂停"
+    check_about("项目仓库")
     wm.bas_language = "EN"
     assert ui.tr("已暂停") == "Paused" and prefs_view.language == "zh_HANS"
+    check_about("Project repository")
     assert len(bpy.context.scene.objects) == 3
     assert "FINISHED" in bpy.ops.wm.save_userpref()
 elif args[0] == "language":

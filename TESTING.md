@@ -1,6 +1,18 @@
-# V0.3.0 验收记录 / Verification
+# V0.3.1 验收记录 / Verification
 
 Windows x64 · 2026-12-20 · © 2026 EVEING
+
+## V0.3.1 维护者和仓库 / Maintainer and repository
+
+Steam Blender 5.3.1 和 4.5.3 LTS 均通过 12 项单元测试、隔离安装、重启和卸载。安装测试检查「关于」绘制时的版本、维护者和两个按钮的实际目标地址。另在隔离桌面展开「关于」核对界面，见[中文截图](docs/images/start.png)和[英文截图](docs/images/english.png)。
+
+Both Blender versions passed 12 unit tests, installation into fresh profiles, restart and removal. The install test checks both languages, the displayed version and the two link targets without opening a browser. Screenshots show the expanded About panel on a private desktop. The modeling and handoff code is unchanged from v0.3.0. The project results below are from that release.
+
+SHA-256 · `BlenderAIStudio-0.3.1.zip`
+
+`b3cc0fc3a457f8e731c1adf4f491ab50e6fe55d6f306189b6990f2f2721489ea`
+
+## V0.3.0 建模与交接基线 / Modeling and handoff baseline
 
 | Blender | 单元测试 / Unit | 曲面几何 / Surfaces | 保护与交接 / Handoff | 全新安装、重启与卸载 / Installation |
 |---|---|---|---|---|
@@ -36,7 +48,7 @@ Run from a short, writable source path in an interactive Windows session with de
 $blender = (Resolve-Path -LiteralPath (Read-Host 'Full path to blender.exe without quotes')).Path
 $version = '5.3'
 $py = Join-Path (Split-Path -Parent $blender) "$version\python\bin\python.exe"
-$zip = 'outputs/BlenderAIStudio-0.3.0.zip'
+$zip = 'outputs/BlenderAIStudio-0.3.1.zip'
 & $py -B -X utf8 -m unittest discover -s tests -v
 if ($LASTEXITCODE) { throw 'Unit tests failed' }
 & $py -B -X utf8 package.py

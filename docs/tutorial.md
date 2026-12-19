@@ -1,6 +1,6 @@
 # 在 Blender 里看 Codex 制作项目
 
-**v0.3.0** · [安装包](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0.zip) · [离线图文教程与示例](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-guide.zip) · [源码与桥接](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-source.zip) · [升级说明](../CHANGELOG.md)
+**v0.3.1** · [安装包](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1.zip) · [离线图文教程与示例](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1-guide.zip) · [源码与桥接](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1-source.zip) · [升级说明](../CHANGELOG.md)
 
 [项目首页](../README.md) · [English guide](tutorial.en.md) · [操作参数](../README.md#任务格式) · [验收记录](../TESTING.md)
 
@@ -8,9 +8,11 @@
 
 已经启用插件时，新开一个 Steam Blender 5.3 窗口即可。鼠标放在 **3D 视图**，按 **N** 展开右侧栏，点 **AI Studio**。保持正在渲染的 Blender 窗口原样。打开旧窗口不会自动重新加载磁盘上的新代码。
 
-首次安装时，在 **编辑 → 偏好设置 → 插件 → 右上角菜单 → 从磁盘安装** 选 `BlenderAIStudio-0.3.0.zip`。勾选 **Blender AI Studio** 并保存偏好。4.5 LTS 需要在自己的插件列表里单独启用。不要把源码 ZIP 当成安装包。
+首次安装时，在 **编辑 → 偏好设置 → 插件 → 右上角菜单 → 从磁盘安装** 选 `BlenderAIStudio-0.3.1.zip`。勾选 **Blender AI Studio** 并保存偏好。4.5 LTS 需要在自己的插件列表里单独启用。不要把源码 ZIP 当成安装包。
 
-![Steam Blender 中文面板上的跟随 Blender、体验实时建模（演示）和载入 JSON 任务](images/start.png)
+展开 **AI Studio → 关于**，确认版本号为 **0.3.1**。点击 **@eveing-stack** 打开维护者主页，点击 **项目仓库** 打开 [eveing-stack/blender-ai-studio](https://github.com/eveing-stack/blender-ai-studio)。
+
+![Steam Blender 中文面板展开「关于」，显示 0.3.1、@eveing-stack 和「项目仓库」](images/start.png)
 
 顶部语言选项默认 **跟随 Blender**。选择 **简体中文** 或 **English** 时，插件立即切换，同版本的制作和观察窗口会在下一次刷新时同步。重启保留选择。切回自动后跟随主控制窗口。若单独从命令行启动，沿用最近记录的主窗口语言，尚无记录时用当前实例语言。项目名、对象名和自定义步骤文字以任务原文为准。
 
@@ -29,7 +31,7 @@
 
 **通过插件前台制作**。第一次向新会话提供源码包里的 `studio.ps1` 路径。制作时看面板上的项目名、前台制作中和实时操作。已保存 0 份表示第一步还没有完成。若显示「本机暂无任务」，先检查当前版本和账户下的 `status`。打开侧栏不会让普通 Python 进程加入插件任务。
 
-> 用 Blender AI Studio V0.3.0 插件前台建模。桥接脚本在我提供的源码目录下。按参考图制作本项目的 JSON，先查 status，再 validate，用 new 加计划路径和 --mode front 启动，确认任务 ID、前台已连接和 live 动作。逐步展示曲面、材质和灯光。
+> 用 Blender AI Studio V0.3.1 插件前台建模。桥接脚本在我提供的源码目录下。按参考图制作本项目的 JSON，先查 status，再 validate，用 new 加计划路径和 --mode front 启动，确认任务 ID、前台已连接和 live 动作。逐步展示曲面、材质和灯光。
 
 **通过插件后台制作**。同样先提交项目计划，用 `--mode back` 开始。已在制作时用任务编号切换。点「切换到后台」后受管制作窗口会关闭，主控制窗口留在原处。点「切换到前台」可接着看。若只有命令行，直接用第 5 节的指令。
 
@@ -41,7 +43,7 @@
 
 下面是一条完整的插件制作指令。
 
-> 用 Steam Blender 5.3 和本机 Blender AI Studio V0.3.0 帮我做一台复古桌面收音机。先检查现有任务，不覆盖进行中的工作。参考 examples/studio-radio.json 写一份独立 JSON，先搭白模，再做格栅、旋钮和天线，展示塑料、金属和玻璃节点，依次加主光、补光和轮廓光，最后拉远。先 validate，通过后前台启动。保留观看保护，用同一个任务 ID 控制，别动其他 Blender 或渲染任务。
+> 用 Steam Blender 5.3 和本机 Blender AI Studio V0.3.1 帮我做一台复古桌面收音机。先检查现有任务，不覆盖进行中的工作。参考 examples/studio-radio.json 写一份独立 JSON，先搭白模，再做格栅、旋钮和天线，展示塑料、金属和玻璃节点，依次加主光、补光和轮廓光，最后拉远。先 validate，通过后前台启动。保留观看保护，用同一个任务 ID 控制，别动其他 Blender 或渲染任务。
 
 后续可以直接用短句。
 

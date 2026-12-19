@@ -122,6 +122,7 @@ EN = dict(row.split("|", 1) for row in """
 最近记录|Recent activity
 关于|About
 作者与维护者|Author and maintainer
+项目仓库|Project repository
 若有编辑，请先另存为新文件|Save your edits to a new file
 请在主控制面板检查任务|Check the main control panel
 观看保护已开启|Viewing protection on

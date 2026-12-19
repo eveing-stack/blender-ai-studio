@@ -4,7 +4,7 @@
 bl_info = {
     "name": "Blender AI Studio",
     "author": "EVEING (@eveing-stack)",
-    "version": (0, 3, 0),
+    "version": (0, 3, 1),
     "blender": (4, 5, 0),
     "location": "3D View > Sidebar > AI Studio",
     "description": "实时曲面、放样、铺管和精细倒角，支持前后台接力与独立观察 (Windows)",

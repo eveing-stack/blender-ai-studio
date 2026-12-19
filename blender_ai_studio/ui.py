@@ -8,7 +8,7 @@ import time
 import bpy
 from bpy_extras.io_utils import ImportHelper
 
-from . import bridge, guard, language, plan, scene, studio
+from . import bl_info, bridge, guard, language, plan, scene, studio
 from .language import tr
 
 role = "controller"
@@ -290,10 +290,14 @@ class BAS_PT_about(bpy.types.Panel):
 
     def draw(self, context):
         col = self.layout.column()
-        col.label(translate=False, text="Blender AI Studio  0.3.0")
+        repo = bl_info["doc_url"].partition("/blob/")[0]
+        profile = repo.rsplit("/", 1)[0]
+        handle = "@" + profile.rsplit("/", 1)[-1]
+        col.label(translate=False, text="Blender AI Studio  %d.%d.%d" % bl_info["version"])
         col.label(translate=False, text="© 2026 EVEING")
         col.label(translate=False, text=tr("作者与维护者"))
-        col.operator("wm.url_open", translate=False, text="@eveing-stack", icon="URL").url = "https://github.com/eveing-stack"
+        col.operator("wm.url_open", translate=False, text=handle, icon="URL").url = profile
+        col.operator("wm.url_open", translate=False, text=tr("项目仓库"), icon="URL").url = repo
 
 
 classes = (BAS_OT_control, BAS_OT_import, BAS_PT_studio, BAS_PT_about)

@@ -1,8 +1,8 @@
 # Blender AI Studio
 
-**V0.3.0 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
+**V0.3.1 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
 
-[**下载安装包 v0.3.0**](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0.zip) · [离线教程和示例](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-guide.zip) · [源码与命令行桥接](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-source.zip) · [更新记录](CHANGELOG.md)
+[**下载安装包 v0.3.1**](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1.zip) · [离线教程和示例](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1-guide.zip) · [源码与命令行桥接](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1-source.zip) · [更新记录](CHANGELOG.md)
 
 [中文图文教程](docs/tutorial.md) · [English](README.en.md) · [真实项目 JSON](examples/studio-radio.json) · [测试记录](TESTING.md) · [构建](PACKAGING.md) · [贡献](CONTRIBUTING.md)
 
@@ -16,7 +16,7 @@
 
 ## 第一次使用
 
-1. 从[发布页](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.3.0)下载 **BlenderAIStudio-0.3.0.zip**，保持压缩状态。`-guide.zip` 和 `-source.zip` 请解压使用。GitHub 自动生成的 Source code 压缩包只用于查看或[构建源码](PACKAGING.md)。
+1. 从[发布页](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.3.1)下载 **BlenderAIStudio-0.3.1.zip**，保持压缩状态。`-guide.zip` 和 `-source.zip` 请解压使用。GitHub 自动生成的 Source code 压缩包只用于查看或[构建源码](PACKAGING.md)。
 2. 在目标版本的 **编辑 → 偏好设置 → 插件 → 右上角菜单 → 从磁盘安装** 选择安装包，勾选 **Blender AI Studio** 并保存偏好。升级前先结束本插件的受管任务。无需重启其他渲染窗口。
 3. 新开该版本的 Blender，在 3D 视图按 **N → AI Studio**。语言默认跟随 Blender，可选简体中文或 English。点 **体验实时建模（演示）** 开始海盐相机，或点 **载入 JSON 任务** 选择 [Cove R1 收音机](examples/studio-radio.json)。
 4. 在制作窗口用中键旋转、Shift 加中键平移、滚轮缩放。手动调整会暂停自动跟随，点 **恢复跟随** 回到制作视角。保护默认开启，点 **接管编辑** 可暂停并取得独立可编辑文件。
@@ -26,7 +26,7 @@
 
 在新会话明确说「用 Blender AI Studio 插件前台建模」，并告诉 Codex 源码目录中的 `studio.ps1` 路径。调用方需通过桥接提交项目计划。独立 Python 脚本不出现在插件任务列表中。参见[三种使用方式](docs/tutorial.md#3-在-codex-里怎么说)。
 
-> 用我本机 Steam 版 Blender AI Studio V0.3.0 做这个项目，先检查状态。按真实操作写一份新的 JSON 任务，白模、配件、材质节点、三点布光和成品取景都要能看到。先校验，通过后在没有其他未完成任务时从前台开始。只控制这个任务，绑定任务 ID，别动其他工程和渲染。
+> 用我本机 Steam 版 Blender AI Studio V0.3.1 做这个项目，先检查状态。按真实操作写一份新的 JSON 任务，白模、配件、材质节点、三点布光和成品取景都要能看到。先校验，通过后在没有其他未完成任务时从前台开始。只控制这个任务，绑定任务 ID，别动其他工程和渲染。
 
 在源码根目录用 PowerShell。脚本默认定位 Steam 主库，也可以设置 `$env:BAS_BLENDER` 指向可信的 `blender.exe`。使用 Blender 自带 Python，无需安装第三方包。脚本路径参数相对于源码根目录。
 

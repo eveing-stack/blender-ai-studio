@@ -2,6 +2,15 @@
 
 © 2026 EVEING · [@eveing-stack](https://github.com/eveing-stack) · [GPL-3.0-or-later](LICENSE)
 
+## v0.3.1 · 关于页面与项目链接 / About and project links
+
+[发布与下载 / Release](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.3.1) · [中文图文教程](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.1/docs/tutorial.md) · [English guide](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.1/docs/tutorial.en.md) · [测试记录 / Tests](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.1/TESTING.md)
+
+- 「关于」现在从插件信息读取版本号和 GitHub 地址。点击 **@eveing-stack** 查看维护者主页，点击 **项目仓库** 直接打开 [eveing-stack/blender-ai-studio](https://github.com/eveing-stack/blender-ai-studio)。
+- 已打开的 Blender 会继续使用加载时的代码。升级后可新开一个实例，在 **N → AI Studio → 关于** 核对版本。建模、存档和前后台切换逻辑保持不变。
+
+The About panel now reads its version and GitHub links from the add-on metadata. Select **@eveing-stack** for the maintainer profile or **Project repository** for the repository. Start a fresh Blender instance after upgrading to see the change. Modeling, checkpoints and handoff behavior are unchanged.
+
 ## v0.3.0 · 高精度曲面与大型项目 / Precision surfaces and large projects
 
 [发布与下载 / Release](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.3.0) · [中文图文教程](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.0/docs/tutorial.md) · [English guide](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.0/docs/tutorial.en.md) · [测试记录 / Tests](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.0/TESTING.md)

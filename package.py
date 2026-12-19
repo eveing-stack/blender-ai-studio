@@ -10,7 +10,7 @@ import sys
 BASE = Path(__file__).resolve().parent
 OUT = BASE / "outputs"
 MOD = "blender_ai_studio"
-NAME = "BlenderAIStudio-0.3.0"
+NAME = "BlenderAIStudio-0.3.1"
 PLUGIN = [f"{MOD}/{x}" for x in ("__init__.py", "__main__.py", "boot.py", "bridge.py",
                                  "plan.py", "surfaces.py", "scene.py", "modeling.py", "studio.py", "worker.py", "ui.py",
                                  "guard.py", "language.py", "camera.json", "lamp.json")]

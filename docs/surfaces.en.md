@@ -1,4 +1,4 @@
-# Modeling precise surfaces in Blender AI Studio v0.3.0
+# Modeling precise surfaces in Blender AI Studio v0.3.1
 
 [中文](surfaces.md) · [Walkthrough](tutorial.en.md) · [Ceramic vessel](../examples/surfaces.json) · [Plan reference](../README.en.md#plan-reference)
 

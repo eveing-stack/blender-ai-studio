@@ -1,4 +1,4 @@
-# 高精度曲面建模 · v0.3.0
+# 高精度曲面建模 · v0.3.1
 
 [English](surfaces.en.md) · [图文教程](tutorial.md) · [曲面器皿](../examples/surfaces.json) · [基本操作](../README.md#任务格式)
 

@@ -15,14 +15,14 @@ $py = Join-Path (Split-Path -Parent $blender) "$version\python\bin\python.exe"
 & $py -B -X utf8 package.py
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 Get-Content .\outputs\SHA256SUMS.txt
-Get-FileHash .\outputs\BlenderAIStudio-0.3.0.zip -Algorithm SHA256
-Get-FileHash .\outputs\BlenderAIStudio-0.3.0-source.zip -Algorithm SHA256
+Get-FileHash .\outputs\BlenderAIStudio-0.3.1.zip -Algorithm SHA256
+Get-FileHash .\outputs\BlenderAIStudio-0.3.1-source.zip -Algorithm SHA256
 ```
 
 | 输出 / Output | 用途 / Purpose |
 |---|---|
-| `BlenderAIStudio-0.3.0.zip` | 从磁盘安装的传统插件 / Legacy add-on for Install from Disk |
-| `BlenderAIStudio-0.3.0-source.zip` | 源码、示例、教程、构建和测试 / Source, examples, guides, build and tests |
+| `BlenderAIStudio-0.3.1.zip` | 从磁盘安装的传统插件 / Legacy add-on for Install from Disk |
+| `BlenderAIStudio-0.3.1-source.zip` | 源码、示例、教程、构建和测试 / Source, examples, guides, build and tests |
 | `SHA256SUMS.txt` | 两个压缩包的摘要 / Both archive digests |
 
 ## 内容和复核

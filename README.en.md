@@ -1,8 +1,8 @@
 # Blender AI Studio
 
-**V0.3.0 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
+**V0.3.1 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
 
-[**Download add-on v0.3.0**](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-source.zip) · [Changelog](CHANGELOG.md)
+[**Download add-on v0.3.1**](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1-source.zip) · [Changelog](CHANGELOG.md)
 
 [English walkthrough](docs/tutorial.en.md) · [简体中文](README.md) · [External project](examples/studio-radio.json) · [Tests](TESTING.md) · [Build](PACKAGING.md) · [Contributing](CONTRIBUTING.md)
 
@@ -16,7 +16,7 @@ Inspect a mesh as its faces move, follow live material node edits and watch the 
 
 ## Getting started
 
-1. Download **BlenderAIStudio-0.3.0.zip** from [Releases](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.3.0) and keep it compressed for installation. Extract the guide or source ZIP separately. GitHub’s automatic source archives are for [building from source](PACKAGING.md).
+1. Download **BlenderAIStudio-0.3.1.zip** from [Releases](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.3.1) and keep it compressed for installation. Extract the guide or source ZIP separately. GitHub’s automatic source archives are for [building from source](PACKAGING.md).
 2. In the target Blender version, choose **Edit → Preferences → Add-ons → menu → Install from Disk**. Select the add-on ZIP, enable **Blender AI Studio** and save preferences. Stop managed workers before upgrading. Existing render processes can stay open.
 3. Open a new Blender window. In the 3D View press **N → AI Studio**. Choose **Follow Blender**, **简体中文** or **English**. Start with **Try live modeling (demo)** or **Load JSON project** and the [radio plan](examples/studio-radio.json).
 4. Orbit with the middle mouse button, pan with Shift and middle mouse, and zoom with the wheel. Moving the view suspends automatic framing. **Resume following** returns to the current shot. **Take over editing** pauses the writer and verifies an independent editable copy.
@@ -26,7 +26,7 @@ Inspect a mesh as its faces move, follow live material node edits and watch the 
 
 In a new conversation, ask for foreground modeling with the Blender AI Studio add-on and provide the path to `studio.ps1` in your source folder. The controller needs a project submitted through the bridge. Independent Python scripts have their own lifecycle. See [the walkthrough](docs/tutorial.en.md).
 
-> Use the installed Steam version of Blender AI Studio V0.3.0. Check status first. Write a new JSON plan for my project, including blockout, details, material nodes, three-point lighting and a final shot. Validate it before starting in the foreground. Respect any unfinished job and bind subsequent commands to the new job ID. Leave other Blender projects and renders alone.
+> Use the installed Steam version of Blender AI Studio V0.3.1. Check status first. Write a new JSON plan for my project, including blockout, details, material nodes, three-point lighting and a final shot. Validate it before starting in the foreground. Respect any unfinished job and bind subsequent commands to the new job ID. Leave other Blender projects and renders alone.
 
 In PowerShell from the source root, use the default Steam library or set `$env:BAS_BLENDER` to a trusted `blender.exe`. The local script uses Blender's bundled Python. File arguments are relative to the source root.
 

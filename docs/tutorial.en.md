@@ -1,6 +1,6 @@
 # Watch a Blender project take shape
 
-**v0.3.0** · [Add-on](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-source.zip) · [Upgrade notes](../CHANGELOG.md)
+**v0.3.1** · [Add-on](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.1/BlenderAIStudio-0.3.1-source.zip) · [Upgrade notes](../CHANGELOG.md)
 
 [Home](../README.en.md) · [中文图文教程](tutorial.md) · [Plan reference](../README.en.md#plan-reference) · [Tests](../TESTING.md)
 
@@ -8,9 +8,11 @@
 
 If the add-on is enabled, start a **fresh instance** of Steam Blender 5.3. Move the pointer over the 3D Viewport, press **N** and select **AI Studio**. Existing instances keep their loaded Python code. Leave any ongoing render alone.
 
-For first-time installation, choose **Edit → Preferences → Add-ons → menu → Install from Disk**. Select `BlenderAIStudio-0.3.0.zip`, enable **Blender AI Studio** and save preferences. Repeat in Blender 4.5 if needed. The source ZIP is for development.
+For first-time installation, choose **Edit → Preferences → Add-ons → menu → Install from Disk**. Select `BlenderAIStudio-0.3.1.zip`, enable **Blender AI Studio** and save preferences. Repeat in Blender 4.5 if needed. The source ZIP is for development.
 
-![English panel with Blender itself using Simplified Chinese](images/english.png)
+Expand **AI Studio → About** and check for version **0.3.1**. Select **@eveing-stack** for the maintainer profile or **Project repository** for [eveing-stack/blender-ai-studio](https://github.com/eveing-stack/blender-ai-studio).
+
+![The English About panel shows version 0.3.1, @eveing-stack and Project repository](images/english.png)
 
 The language menu starts at **Follow Blender**. Choose **简体中文** or **English** to override it. The panel switches immediately. The writer and viewer for this Blender version follow on their next refresh. The choice persists across restarts. Return to **Follow Blender** to track the controller's UI language. A CLI-only launch uses the most recently recorded controller language, falling back to the instance language. Custom project names, object names and step labels retain the text in the plan.
 
@@ -31,7 +33,7 @@ Click **Try live modeling (demo)** to build the Sea Salt camera in a separate wi
 
 **With native Python**, request a new Blender instance using only bpy. For interactive work, launch `blender.exe --factory-startup --disable-autoexec --python build.py`. Return control from short `bpy.app.timers` callbacks after updating each small mesh section. For background execution, add `--background` before `--python`. Check `bpy.app.background` in the script, run the full loop in background mode and save explicitly. An external script must implement its own checkpoint and resume logic if you want to change modes. The add-on has no control over these processes.
 
-> Use Steam Blender 5.3 and the local Blender AI Studio V0.3.0. Check the current job and preserve unfinished work. Write an independent JSON plan for a tabletop radio using examples/studio-radio.json as a reference. Show the blockout, grille, knobs and antenna, then plastic, metal and glass nodes. Add key, fill and rim lights in sequence and pull back to the complete product. Validate the plan before starting in the foreground. Keep viewing protection on. Bind all control commands to this job ID. Leave my other Blender instances and renders alone.
+> Use Steam Blender 5.3 and the local Blender AI Studio V0.3.1. Check the current job and preserve unfinished work. Write an independent JSON plan for a tabletop radio using examples/studio-radio.json as a reference. Show the blockout, grille, knobs and antenna, then plastic, metal and glass nodes. Add key, fill and rim lights in sequence and pull back to the complete product. Validate the plan before starting in the foreground. Keep viewing protection on. Bind all control commands to this job ID. Leave my other Blender instances and renders alone.
 
 | Follow-up request | Command and expected result |
 |---|---|

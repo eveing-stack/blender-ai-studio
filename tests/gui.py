@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from pathlib import Path
 from unittest.mock import patch
 import os

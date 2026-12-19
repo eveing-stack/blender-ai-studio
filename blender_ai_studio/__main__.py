@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Run from the package parent with python -m blender_ai_studio."""
 import argparse
 import json

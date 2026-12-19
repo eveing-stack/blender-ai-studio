@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Single-user Windows mailbox. No server, shell commands or PID-based termination."""
 import hashlib
 import json

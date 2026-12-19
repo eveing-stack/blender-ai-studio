@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """All Blender data changes happen on the main thread of a managed instance."""
 import math
 import bpy

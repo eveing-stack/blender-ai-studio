@@ -1,4 +1,7 @@
-"""End-to-end CLI using the unmodified local ZIP installed into a new profile."""
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""End-to-end CLI using the unmodified add-on ZIP installed into a new profile."""
 import json
 import os
 from pathlib import Path

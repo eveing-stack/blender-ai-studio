@@ -1,18 +1,20 @@
 # Blender AI Studio
 
-[中文](README.md) · [Example](examples/desk.json) · [Verification](TESTING.md) · [Contributing](CONTRIBUTING.md)
+[**Download add-on**](https://github.com/0399199-stack/blender-ai-studio/raw/refs/heads/main/downloads/BlenderAIStudio-0.1.0.zip) · [**Illustrated guide**](docs/tutorial.en.md) · [中文](README.md) · [Example](examples/desk.json) · [Verification](TESTING.md) · [Contributing](CONTRIBUTING.md)
 
-**Windows x64 · Blender 4.5 LTS · Local preview 0.1.0**
+**Windows x64 · Blender 4.5 LTS · v0.1.0** · [GPL-3.0-or-later](LICENSE)
 
 © 2026 EVEING · Author and maintainer [@0399199-stack](https://github.com/0399199-stack)
 
 Watch a model take shape, hand off to a background Blender process, or inspect an independent copy of the latest completed step. Codex can prepare a bounded JSON plan and invoke the local CLI. The Chinese sidebar and CLI share one local task. The add-on requires no API key, paid service, network listener or external Python packages.
 
-No open-source license has been selected. Review [packaging and licensing](PACKAGING.md), [copyright](COPYRIGHT.md) and [third-party notices](THIRD_PARTY.md) before distribution.
+![Camera demo at step 15 in the independent observer](docs/images/viewer_done.png)
+
+**New to Codex?** Copy the [first prompt in the guide](docs/tutorial.en.md#3-what-to-say-to-codex) into a Codex session on the same PC to check the current task before switching modes.
 
 ## Install and try the camera demo
 
-1. In Blender 4.5, go to **Edit → Preferences → Add-ons → top-right menu → Install from Disk**. Pick `BlenderAIStudio-0.1.0-local.zip` without extracting it and enable **Blender AI Studio**. Keep the separate source archive for development. [Blender instructions](https://docs.blender.org/manual/en/4.5/editors/preferences/addons.html)
+1. In Blender 4.5, go to **Edit → Preferences → Add-ons → top-right menu → Install from Disk**. Pick [BlenderAIStudio-0.1.0.zip](https://github.com/0399199-stack/blender-ai-studio/raw/refs/heads/main/downloads/BlenderAIStudio-0.1.0.zip) without extracting it and enable **Blender AI Studio**. Keep the separate source archive for development. [Blender instructions](https://docs.blender.org/manual/en/4.5/editors/preferences/addons.html)
 2. In a 3D View, press **N → AI Studio → 制作海盐相机**. A separate window builds a camera in 15 steps, waiting two seconds after each save. Orbit or zoom freely between scripted views. The original window is a controller. To use a different plan choose **载入 JSON 任务** and select [desk.json](examples/desk.json).
 3. Click **暂停制作** to pause and wait for **已暂停**. Click **切换到后台** and then **继续制作** in the original panel. Choose **打开观察副本** after the first save. **刷新观察副本** reloads the latest committed step. The observer version and writer progress can differ. **关闭观察** closes the copy independently. **切换到前台** returns to a new foreground window.
 4. Use **查看版本文件** to find snapshots. Copy a .blend into a separate working directory before editing it. The managed windows work on disposable copies. Save manual edits separately if the window detaches.
@@ -73,4 +75,4 @@ Coordinates are XYZ arrays in the range −100 to 100, with at least 0.01 betwee
 - Pause, handoff and stop apply between steps. A missing startup lease can be reported after 30 seconds. A missing heartbeat after six seconds indicates a delayed response. A live lock prevents forced takeover. Manual edits are checked through Blender's dirty flag, mode, file identity and common object properties. Some low-level or third-party changes can escape detection. Recovery never merges manual edits.
 - Managed processes use isolated settings, offline mode, disabled automatic scripts, below-normal priority and `-t 1`. GUI windows still use graphics resources. No GPU quota, render queue, per-object rollback, arbitrary Python execution or built-in AI model is included.
 
-See [verification](TESTING.md) for tested scenarios and limitations.
+[Verification](TESTING.md) · [Packaging](PACKAGING.md) · [Copyright](COPYRIGHT.md) · [Third-party notices](THIRD_PARTY.md)

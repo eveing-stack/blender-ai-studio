@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Entry point used only with --factory-startup in a new Blender process."""
 import os
 from pathlib import Path

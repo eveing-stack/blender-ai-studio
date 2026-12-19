@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Native 3D View sidebar. In an ordinary Blender this is only a controller."""
 from pathlib import Path
 

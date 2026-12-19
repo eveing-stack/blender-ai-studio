@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Bounded modeling vocabulary shared by the CLI, panel and worker."""
 import json
 import math

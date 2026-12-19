@@ -1,9 +1,13 @@
-# Copyright / 版权声明
+# Blender AI Studio
 
-© 2026 EVEING
+© 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack)
 
-作者与维护者 / Author and maintainer — [@0399199-stack](https://github.com/0399199-stack)
+**SPDX-License-Identifier: GPL-3.0-or-later**
 
-本项目的原创代码、程序化演示任务与说明由 EVEING 署名。版权归属与开源许可是两件事。此本地预览尚未选定开源许可证，本声明不授予公开再分发许可。发布前须先完成许可选择，并保留适用的第三方声明。
+本项目的原创代码、桥接工具、示例与说明采用 GNU 通用公共许可证第 3 版或任何后续版本。你可以依照该许可证的条款使用、修改和再分发本项目。本软件按现状提供，在适用法律允许的范围内不提供任何担保。完整条款见 [LICENSE](LICENSE)，第三方内容见 [THIRD_PARTY.md](THIRD_PARTY.md)。
 
-Original code, the procedural demo plan and documentation are credited to EVEING. No open-source license has been selected for this local preview. This notice grants no public redistribution permission. Choose a compatible license and retain applicable third-party notices before distributing.
+The project's original code, bridge, examples and documentation are free software under the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. You may redistribute and modify them under those terms.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY, including the implied warranties of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full terms and [THIRD_PARTY.md](THIRD_PARTY.md) for third-party notices.
+
+[Source code / 对应源码](https://github.com/0399199-stack/blender-ai-studio) · [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html)

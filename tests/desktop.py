@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Run tests on a disposable, never activated Windows desktop."""
 import ctypes as c
 import os

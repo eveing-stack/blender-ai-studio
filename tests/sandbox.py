@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 EVEING
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Contain the test process and its own descendants, never search a process list."""
 import ctypes as c
 from ctypes import wintypes as w

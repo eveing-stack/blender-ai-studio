@@ -2,7 +2,7 @@
 
 © 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack)
 
-当前是本地预览。正式开放贡献前，由维护者确定许可证和贡献条款。请勿公开转发未授权的预览包。
+项目采用 [GPL-3.0-or-later](LICENSE)。提交改动前，请确认你有权按相同条款提供代码或文档。欢迎通过 Issues 描述可复现的问题，或通过 Pull Request 提交改动。
 
 1. 在独立目录复现问题。使用 Blender 4.5、Windows x64 与 Python 3.11，按 [TESTING.md](TESTING.md) 建立基线。
 2. 对解析错误、越权路径、重复操作和进程中断先补回归测试。新增建模操作须同时修改 `plan.py` 的允许字段、`scene.py` 的执行逻辑和双语文档。
@@ -12,7 +12,7 @@
 
 ## English
 
-This local preview awaits licensing and contribution terms from the maintainer. Do not redistribute it without permission.
+The project uses [GPL-3.0-or-later](LICENSE). Make sure you have the right to contribute under these terms. Use Issues for reproducible reports or a pull request for changes.
 
 1. Reproduce in a fresh folder on Windows x64 with Blender 4.5 and Python 3.11. Follow [TESTING.md](TESTING.md).
 2. Add a regression test first. For a new operation, change the schema in `plan.py`, implementation in `scene.py` and both guides together.

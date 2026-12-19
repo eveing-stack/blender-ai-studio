@@ -1,10 +1,10 @@
 # 验收记录 / Verification
 
-Windows x64 · Blender 4.5.3 LTS · bundled Python 3.11.11 · 0.1.0 local
+Windows x64 · Blender 4.5.3 LTS · bundled Python 3.11.11 · 0.1.0
 
 安装包 SHA-256 / Add-on digest
 
-`43046529a7074825ce1dc1e4919757769a8ff6d34cf74babd4d4fa57721b3629`
+`26e5f939bc0dbd605236952ae911c1383b267673d3a857976b9e016a78ec947e`
 
 ## 复现 / Reproduce
 
@@ -17,7 +17,7 @@ $blender = (Resolve-Path (Read-Host 'Full path to blender.exe without quotes')).
 $py = Join-Path (Split-Path $blender) '4.5\python\bin\python.exe'
 & $py -B -X utf8 -m unittest discover -s tests -v
 & $py -B -X utf8 package.py
-& $py -B -X utf8 tests/desktop.py tests/accept.py $blender outputs/BlenderAIStudio-0.1.0-local.zip
+& $py -B -X utf8 tests/desktop.py tests/accept.py $blender outputs/BlenderAIStudio-0.1.0.zip
 & $py -B -X utf8 tests/desktop.py tests/gui.py $blender
 Get-ChildItem work -Filter result.log -Recurse | ForEach-Object { Get-Content -Encoding UTF8 $_.FullName }
 ```
@@ -32,8 +32,8 @@ Use the desktop runner, never run helper scripts separately. Expect zero exit co
 |---|---|
 | 全新安装 / Clean install | PASS · 实际安装 ZIP、启用、注册面板和计时器，逐一比对安装文件字节。Saved isolated preferences and verified installed files. |
 | 前台 → 后台 / Foreground to background | PASS · 第 2 步暂停，3 个对象交接到不同进程，保持暂停。Paused state and object count persisted. |
-| 观察 / Observer | PASS · 观察第 6 步时后台进到第 7 步，刷新到 7，关闭后原后台实例继续到 8。Independent copy and same writer PID. |
-| 后台 → 前台 / Return | PASS · 第 8 步、20 个对象、同一存档回到前台，继续至第 15 步、51 个对象。Same checkpoint, then completion. |
+| 观察 / Observer | PASS · 观察第 6 步时后台进到第 8 步，刷新到 8，关闭后原后台实例继续到 9。Independent copy and same writer PID. |
+| 后台 → 前台 / Return | PASS · 第 9 步、23 个对象、同一存档回到前台，继续至第 15 步、51 个对象。Same checkpoint, then completion. |
 | 重开 / Reopen | PASS · 另启 Blender 逐个打开 15 份存档，逐步比对 SHA-256、对象名全集、任务号和步骤。Final lens 55 mm, three lights, teal body material. |
 | 防重复 / Ownership | PASS · 拒绝并行新建、活跃时恢复和过期任务号。同模式重发未产生新制作进程。Peer PID and second lock rejected. |
 | 中断 / Interruption | PASS · 只使用测试脚本持有的子进程句柄，在第 2 步暂停后模拟进程丢失，明确恢复后到第 5 步、12 个对象。Original step 2 retained. |

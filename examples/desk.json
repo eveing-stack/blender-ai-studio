@@ -1,0 +1,25 @@
+{
+  "name": "橡木小桌",
+  "interval": 3,
+  "steps": [
+    {"label": "放置桌面", "ops": [
+      {"op": "view", "at": [4, -6, 4], "target": [0, 0, 0.9]},
+      {"op": "box", "name": "Top", "at": [0, 0, 1.5], "size": [3, 1.6, 0.16], "bevel": 0.05, "color": "C9915E"}
+    ]},
+    {"label": "安装支腿", "ops": [
+      {"op": "box", "name": "Left", "at": [-1.2, 0, 0.71], "size": [0.14, 1.3, 1.42], "color": "30343B"},
+      {"op": "box", "name": "Right", "at": [1.2, 0, 0.71], "size": [0.14, 1.3, 1.42], "color": "30343B"}
+    ]},
+    {"label": "放上花器", "ops": [
+      {"op": "cylinder", "name": "Vase", "at": [0, 0, 1.88], "size": [0.42, 0.42, 0.6], "color": "F8F0E1"}
+    ]},
+    {"label": "调整位置和釉色", "ops": [
+      {"op": "move", "name": "Vase", "at": [0.88, 0, 1.88]},
+      {"op": "paint", "name": "Vase", "color": "438785"}
+    ]},
+    {"label": "灯光与相机", "ops": [
+      {"op": "light", "name": "Key", "at": [-2, -3, 5], "target": [0, 0, 1], "power": 500, "width": 4},
+      {"op": "camera", "name": "Camera", "at": [4, -6, 4], "target": [0, 0, 1], "lens": 48}
+    ]}
+  ]
+}

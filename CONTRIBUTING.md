@@ -1,0 +1,21 @@
+# 贡献说明 / Contributing
+
+© 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack)
+
+当前是本地预览。正式开放贡献前，由维护者确定许可证和贡献条款。请勿公开转发未授权的预览包。
+
+1. 在独立目录复现问题。使用 Blender 4.5、Windows x64 与 Python 3.11，按 [TESTING.md](TESTING.md) 建立基线。
+2. 对解析错误、越权路径、重复操作和进程中断先补回归测试。新增建模操作须同时修改 `plan.py` 的允许字段、`scene.py` 的执行逻辑和双语文档。
+3. 保持主线程调用 bpy。只允许受管实例写入，不接受脚本、网络命令或由任务指定的输出路径。不要按进程名结束 Blender。
+4. 用最小复现 JSON、预期与实测结果、版本和已脱敏的必要截图说明修改。不得提交状态目录、令牌、日志、用户名、客户工程、第三方素材或未授权代码。
+5. 按 [PACKAGING.md](PACKAGING.md) 核对文件清单，复跑测试与安装卸载，保留作者及第三方署名。
+
+## English
+
+This local preview awaits licensing and contribution terms from the maintainer. Do not redistribute it without permission.
+
+1. Reproduce in a fresh folder on Windows x64 with Blender 4.5 and Python 3.11. Follow [TESTING.md](TESTING.md).
+2. Add a regression test first. For a new operation, change the schema in `plan.py`, implementation in `scene.py` and both guides together.
+3. Keep bpy calls on the main thread. Restrict writes to managed instances. Never accept scripts, network commands or plan-controlled output paths. Never terminate processes by name.
+4. Describe the expected and observed results with a minimal JSON plan and redacted evidence. Exclude state, tokens, logs, user names, client work, third-party assets and unlicensed code.
+5. Check the allowlist in [PACKAGING.md](PACKAGING.md), rerun tests and installation checks, and retain credits and third-party notices.

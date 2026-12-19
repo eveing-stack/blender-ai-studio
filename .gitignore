@@ -1,0 +1,10 @@
+/work/
+/outputs/
+/.impeccable/
+/PRODUCT.md
+/DESIGN.md
+__pycache__/
+*.py[cod]
+*.blend*
+*.log
+.env*

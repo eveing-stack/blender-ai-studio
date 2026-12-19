@@ -1,5 +1,7 @@
 # Watch a Blender project take shape
 
+**v0.2.0** · [Add-on](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-source.zip) · [Upgrade notes](../CHANGELOG.md)
+
 [Home](../README.en.md) · [中文图文教程](tutorial.md) · [Plan reference](../README.en.md#plan-reference) · [Tests](../TESTING.md)
 
 ## 1. Find the sidebar
@@ -25,7 +27,7 @@ Click **Try live modeling (demo)** to build the Sea Salt camera in a separate wi
 
 ## 3. Ask Codex to control this project
 
-Use a Codex session with local command access. Replace the radio with your own brief.
+Use a Codex session with local command access. Give it the full path to `studio.ps1` from the matching source archive and explicitly request Blender AI Studio. Check `status` before starting. Replace the radio with your own brief.
 
 > Use Steam Blender 5.3 and the local Blender AI Studio V0.2.0. Check the current job and preserve unfinished work. Write an independent JSON plan for a tabletop radio using examples/studio-radio.json as a reference. Show the blockout, grille, knobs and antenna, then plastic, metal and glass nodes. Add key, fill and rim lights in sequence and pull back to the complete product. Validate the plan before starting in the foreground. Keep viewing protection on. Bind all control commands to this job ID. Leave my other Blender instances and renders alone.
 
@@ -103,4 +105,18 @@ For 4.5 change `$version` to `'4.5'`. Replace `status` with `validate "full-path
 
 ![A detected external edit detaches the worker and keeps the user's changes](images/writer_error.png)
 
-© 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack) · [GPL-3.0-or-later](../LICENSE)
+## 7. Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| No active project | Use the same Windows account and Blender major/minor version for the panel and bridge. If `status` returns `idle`, load an example JSON file or submit a new plan. |
+| Zero saves | Check the project name and live operation. The first viewer checkpoint becomes available after the entire first step is saved. |
+| A whole part appears at once | Check for a foreground writer. Viewers refresh by checkpoint and background jobs skip in-between samples. Opening a finished file cannot replay its construction. |
+| A returned writer is still | If paused, choose **Resume**. If done, use **Show saved files** to find the finished project. |
+| The old add-on is still visible | Check **About** in a fresh instance and use the matching CLI source folder. Leave any existing renders alone. |
+
+**Native Python**  You can ask Codex to use only `bpy` and `bmesh` in a separate Blender instance. Use short `bpy.app.timers` callbacks to update the foreground viewport. For `--background --python build.py`, implement the complete loop and save explicitly. Standalone scripts need their own checkpoint and resume logic. You can leave the add-on installed.
+
+**Examples**  Extract the guide archive and load JSON files from its `examples` folder. For `studio.ps1`, extract the corresponding source archive and open PowerShell in the directory that contains the script.
+
+© 2026 EVEING · [@eveing-stack](https://github.com/eveing-stack) · [GPL-3.0-or-later](../LICENSE)

@@ -1,6 +1,6 @@
 # Blender AI Studio
 
-© 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack)
+© 2026 EVEING · [@eveing-stack](https://github.com/eveing-stack)
 
 **SPDX-License-Identifier: GPL-3.0-or-later**
 
@@ -10,6 +10,6 @@ The project's original code, bridge, examples and documentation are free softwar
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY, including the implied warranties of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full terms and [THIRD_PARTY.md](THIRD_PARTY.md) for third-party notices.
 
-V0.2.0 对应源码随本地源码包提供。The matching V0.2.0 source is included in the local source archive.
+[V0.2.0 对应源码 / Corresponding source](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-source.zip)
 
-[Project / 项目主页](https://github.com/0399199-stack/blender-ai-studio) · [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html)
+[Project / 项目主页](https://github.com/eveing-stack/blender-ai-studio) · [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html)

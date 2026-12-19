@@ -2,9 +2,11 @@
 
 **V0.2.0 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
 
+[**Download add-on v0.2.0**](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-source.zip) · [Changelog](CHANGELOG.md)
+
 [English walkthrough](docs/tutorial.en.md) · [简体中文](README.md) · [External project](examples/studio-radio.json) · [Tests](TESTING.md) · [Build](PACKAGING.md) · [Contributing](CONTRIBUTING.md)
 
-© 2026 EVEING · Author and maintainer [@0399199-stack](https://github.com/0399199-stack) · [GPL-3.0-or-later](LICENSE)
+© 2026 EVEING · Author and maintainer [@eveing-stack](https://github.com/eveing-stack) · [GPL-3.0-or-later](LICENSE)
 
 Inspect a mesh as its faces move, follow live material node edits and watch the lighting develop. Continue in a separate background process or open the latest completed checkpoint in a viewer. The panel and command line share a local mailbox. They require no network service or paid API.
 
@@ -12,7 +14,7 @@ Inspect a mesh as its faces move, follow live material node edits and watch the 
 
 ## Getting started
 
-1. Keep `BlenderAIStudio-0.2.0.zip` compressed. [Build the local version](PACKAGING.md) if you have only the source. The older public download is a separate release.
+1. Download **BlenderAIStudio-0.2.0.zip** from [Releases](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.2.0) and keep it compressed for installation. Extract the guide or source ZIP separately. GitHub’s automatic source archives are for [building from source](PACKAGING.md).
 2. In the target Blender version, choose **Edit → Preferences → Add-ons → menu → Install from Disk**. Select the add-on ZIP, enable **Blender AI Studio** and save preferences. Stop managed workers before upgrading. Existing render processes can stay open.
 3. Open a new Blender window. In the 3D View press **N → AI Studio**. Choose **Follow Blender**, **简体中文** or **English**. Start with **Try live modeling (demo)** or **Load JSON project** and the [radio plan](examples/studio-radio.json).
 4. Orbit with the middle mouse button, pan with Shift and middle mouse, and zoom with the wheel. Moving the view suspends automatic framing. **Resume following** returns to the current shot. **Take over editing** pauses the writer and verifies an independent editable copy.

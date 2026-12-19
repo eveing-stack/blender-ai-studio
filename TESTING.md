@@ -7,7 +7,15 @@ Windows x64 · 2026-12-19 · © 2026 EVEING
 | Steam 5.3.1 | 3.13.13 | 10/10 | PASS · 27/27 | PASS | PASS | PASS |
 | 4.5.3 LTS | 3.11.11 | 10/10 | PASS · 27/27 | PASS | PASS | PASS |
 
-安装包 SHA-256 / Install ZIP SHA-256
+GitHub 发布包 SHA-256 / Published add-on SHA-256
+
+`43b06b3b3f9f3241e3e082c22090baa43dd94adbb3c43f50d74f22a954730152`
+
+发布版将维护者资料和项目链接更新为 `@eveing-stack`，并更新了版权文件。下文的项目与视口记录来自相同建模代码的验收构建。发布包另行验证安装、重启、语言切换、几何操作和卸载。
+
+The release updates the maintainer handle, URLs and copyright notice. The project and viewport evidence below uses the same modeling code. The release ZIP was checked separately for installation, restart, language switching, geometry and removal.
+
+验收构建 SHA-256 / Original test build SHA-256
 
 `d323b1e3e3632209dae6f9c43a4c082899ddb2dd346325167a1fe25c1439eaf2`
 

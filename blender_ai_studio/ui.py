@@ -278,7 +278,7 @@ class BAS_PT_about(bpy.types.Panel):
         col.label(translate=False, text="Blender AI Studio  0.2.0")
         col.label(translate=False, text="© 2026 EVEING")
         col.label(translate=False, text=tr("作者与维护者"))
-        col.operator("wm.url_open", translate=False, text="@0399199-stack", icon="URL").url = "https://github.com/0399199-stack"
+        col.operator("wm.url_open", translate=False, text="@eveing-stack", icon="URL").url = "https://github.com/eveing-stack"
 
 
 classes = (BAS_OT_control, BAS_OT_import, BAS_PT_studio, BAS_PT_about)

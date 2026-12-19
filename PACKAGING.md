@@ -1,6 +1,6 @@
 # 打包与校验 / Build and verify
 
-© 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack) · [GPL-3.0-or-later](LICENSE)
+© 2026 EVEING · [@eveing-stack](https://github.com/eveing-stack) · [GPL-3.0-or-later](LICENSE)
 
 ## Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS
 
@@ -39,3 +39,10 @@ Get-FileHash .\outputs\BlenderAIStudio-0.2.0-source.zip -Algorithm SHA256
 - `SOURCE` includes the documentation, eight screenshots, `studio.ps1`, two external plans and tests. The radio is a separate project loaded by the user. Private work folders, local checkpoints and previous builds are excluded.
 - The builder sorts entries, fixes timestamps and verifies CRC, paths and bytes. `--plugin-only` skips the source ZIP and checksum list. For reproducibility, extract the source into a fresh folder, rebuild inside `blender-ai-studio` with the same Python and compare both digests. Compression libraries can vary. Run the [isolated tests](TESTING.md).
 - Packaging is local only. Historical files in `downloads/` are excluded. Retain the [license](LICENSE), [copyright](COPYRIGHT.md), [third-party notices](THIRD_PARTY.md) and corresponding source when distributing. This version has not been submitted to Blender Extensions.
+
+
+## GitHub Releases
+
+发布页还提供离线双语图文教程与示例（`-guide.zip`）和 `CHANGELOG.md`。发布页的 `SHA256SUMS.txt` 覆盖这两份文件、安装包和源码包。本地运行 `package.py` 仅构建、校验安装包与源码包。请分别比对同名文件的摘要。
+
+Each release also contains an offline guide ZIP with both languages and examples, plus `CHANGELOG.md`. The published checksums cover all four files. The local builder checks only the add-on and source archives. Compare digests by filename.

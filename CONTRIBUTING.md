@@ -1,6 +1,6 @@
 # 贡献说明 / Contributing
 
-© 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack)
+© 2026 EVEING · [@eveing-stack](https://github.com/eveing-stack)
 
 项目采用 [GPL-3.0-or-later](LICENSE)。提交改动前，请确认你有权按相同条款提供代码或文档。欢迎通过 Issues 描述可复现的问题，或通过 Pull Request 提交改动。
 

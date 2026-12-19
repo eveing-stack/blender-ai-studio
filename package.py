@@ -16,7 +16,7 @@ PLUGIN = [f"{MOD}/{x}" for x in ("__init__.py", "__main__.py", "boot.py", "bridg
                                  "guard.py", "language.py", "camera.json", "lamp.json")]
 NOTICES = ["LICENSE", "COPYRIGHT.md", "THIRD_PARTY.md"]
 SOURCE = PLUGIN + NOTICES + [
-    ".gitignore", ".gitattributes", "README.md", "README.en.md", "CONTRIBUTING.md", "PACKAGING.md",
+    ".gitignore", ".gitattributes", "README.md", "README.en.md", "CONTRIBUTING.md", "PACKAGING.md", "CHANGELOG.md",
     "package.py", "studio.ps1", "TESTING.md", "examples/desk.json", "examples/studio-radio.json",
     "docs/tutorial.md", "docs/tutorial.en.md",
     *["docs/images/" + name + ".png" for name in (

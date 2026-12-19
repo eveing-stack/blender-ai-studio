@@ -1,5 +1,7 @@
 # 在 Blender 里看 Codex 制作项目
 
+**v0.2.0** · [安装包](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0.zip) · [离线图文教程与示例](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-guide.zip) · [源码与桥接](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-source.zip) · [升级说明](../CHANGELOG.md)
+
 [项目首页](../README.md) · [English guide](tutorial.en.md) · [操作参数](../README.md#任务格式) · [验收记录](../TESTING.md)
 
 ## 1. 在 Steam 版找到面板
@@ -25,7 +27,7 @@
 
 ## 3. 在 Codex 里怎么说
 
-使用能在本机运行命令的 Codex 会话。第一次可以复制下面这段，换成你的项目要求。
+在能执行本机命令的 Codex 会话里，明确说“用 Blender AI Studio 插件前台建模”，并提供本版本源码包里的 `studio.ps1` 完整路径。先用 `status` 检查当前任务，确认没有未完成的项目后再校验并提交计划。第一次可以复制下面这段，换成你的项目要求。
 
 > 用 Steam Blender 5.3 和本机 Blender AI Studio V0.2.0 帮我做一台复古桌面收音机。先检查现有任务，不覆盖进行中的工作。参考 examples/studio-radio.json 写一份独立 JSON，先搭白模，再做格栅、旋钮和天线，展示塑料、金属和玻璃节点，依次加主光、补光和轮廓光，最后拉远。先 validate，通过后前台启动。保留观看保护，用同一个任务 ID 控制，别动其他 Blender 或渲染任务。
 
@@ -105,4 +107,18 @@ try {
 
 ![程序检测到外部编辑，保留修改并停止写入](images/writer_error.png)
 
-© 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack) · [GPL-3.0-or-later](../LICENSE)
+## 7. 看不到任务或只看到成品时
+
+| 看到的情况 | 检查方法 |
+|---|---|
+| 本机暂无任务 | 确认插件已启用，启动任务和打开面板使用同一 Windows 账户、同一 Blender 主次版本。`status` 显示 `idle` 时，先载入示例 JSON 或通过桥接提交计划。 |
+| 已保存 0 份 | 观察项目名、当前动作和对象。第一步写完后才会有可观察的版本。 |
+| 部件整块出现 | 检查是否在受管前台制作。观察窗口按存档更新，后台直接计算结果。一次性脚本要主动拆分几何更新，打开成品无法还原操作。 |
+| 切回来不动 | 查看任务是否已暂停或已完成。暂停时点 **继续制作**，完成时用 **查看版本文件** 找到最终工程。 |
+| 安装后仍显示旧版 | 在新的 Blender 实例检查插件版本和 **关于**。确认命令行也来自相同版本的源码目录。请保留其他正在渲染的窗口。 |
+
+**独立运行原生 Python**　可以直接告诉 Codex“在独立的 Blender 里用原生 `bpy` 和 `bmesh` 前台制作，每次只更新一小段几何，用 `bpy.app.timers` 把控制权交还视口，分阶段另存工程，全程不调用 AI Studio”。后台使用 `--background --python build.py`，由脚本循环完成并保存文件。原生脚本要自行实现暂停、检查点和模式切换。插件无需卸载。
+
+**要运行示例**　解压教程包，从 `examples` 文件夹选择 JSON。若要使用 `studio.ps1`，请解压同版本的源码包，在包含脚本的根目录打开 PowerShell。只在可信的本机环境运行脚本。
+
+© 2026 EVEING · [@eveing-stack](https://github.com/eveing-stack) · [GPL-3.0-or-later](../LICENSE)

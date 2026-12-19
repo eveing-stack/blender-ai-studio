@@ -2,9 +2,11 @@
 
 **V0.2.0 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
 
+[**下载安装包 v0.2.0**](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0.zip) · [离线教程和示例](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-guide.zip) · [源码与命令行桥接](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-source.zip) · [更新记录](CHANGELOG.md)
+
 [中文图文教程](docs/tutorial.md) · [English](README.en.md) · [真实项目 JSON](examples/studio-radio.json) · [测试记录](TESTING.md) · [构建](PACKAGING.md) · [贡献](CONTRIBUTING.md)
 
-© 2026 EVEING · 作者与维护者 [@0399199-stack](https://github.com/0399199-stack) · [GPL-3.0-or-later](LICENSE)
+© 2026 EVEING · 作者与维护者 [@eveing-stack](https://github.com/eveing-stack) · [GPL-3.0-or-later](LICENSE)
 
 在前台看网格逐面成形、材质节点连线和灯光调整。需要桌面时将制作交给独立后台进程，随时打开已保存的观察副本。面板和命令行共用本机文件桥接，无需网络服务或付费 API。
 
@@ -12,7 +14,7 @@
 
 ## 第一次使用
 
-1. 取本地安装包 `BlenderAIStudio-0.2.0.zip`，保持压缩状态。只有源码时请先[构建](PACKAGING.md)。GitHub 上的旧版下载与本地新版分开。
+1. 从[发布页](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.2.0)下载 **BlenderAIStudio-0.2.0.zip**，保持压缩状态。`-guide.zip` 和 `-source.zip` 请解压使用。GitHub 自动生成的 Source code 压缩包只用于查看或[构建源码](PACKAGING.md)。
 2. 在目标版本的 **编辑 → 偏好设置 → 插件 → 右上角菜单 → 从磁盘安装** 选择安装包，勾选 **Blender AI Studio** 并保存偏好。升级前先结束本插件的受管任务。无需重启其他渲染窗口。
 3. 新开该版本的 Blender，在 3D 视图按 **N → AI Studio**。语言默认跟随 Blender，可选简体中文或 English。点 **体验实时建模（演示）** 开始海盐相机，或点 **载入 JSON 任务** 选择 [Cove R1 收音机](examples/studio-radio.json)。
 4. 在制作窗口用中键旋转、Shift 加中键平移、滚轮缩放。手动调整会暂停自动跟随，点 **恢复跟随** 回到制作视角。保护默认开启，点 **接管编辑** 可暂停并取得独立可编辑文件。

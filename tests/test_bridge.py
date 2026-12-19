@@ -64,8 +64,8 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plan.validate(dict(self.demo, steps=steps))
         large = b.ROOT / "large.json"
-        large.write_bytes(b"x" * 262145)
-        with self.assertRaises(ValueError):
+        large.write_bytes(json.dumps(self.demo).encode())
+        with patch.object(plan, "MAX_BYTES", large.stat().st_size - 1), self.assertRaises(ValueError):
             plan.read(large)
 
     def test_studio_workflow(self):

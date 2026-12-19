@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Bounded shader graph edits and physical studio lighting for project plans."""
+import base64
+
 import bpy
 from mathutils import Vector
 
@@ -13,7 +15,8 @@ PRESETS = {
     "plastic": dict(roughness=.38, metallic=0, specular=.48, transmission=0, ior=1.48),
 }
 SOCKETS = {"metallic": "Metallic", "specular": "Specular IOR Level",
-           "transmission": "Transmission Weight", "ior": "IOR"}
+           "transmission": "Transmission Weight", "ior": "IOR",
+           "coat": "Coat Weight", "coat_roughness": "Coat Roughness", "emission": "Emission Strength"}
 PHASES = ("shader", "rgb", "link_rgb", "value", "link_value")
 _node_pane = None
 
@@ -153,10 +156,77 @@ def node_edit(obj, kind):
     show_nodes(obj)
 
 
+def texture(obj, data):
+    # Raw sRGB pixels only. A task never names a file to load.
+    import numpy as np
+    width, height = data["width"], data["height"]
+    pixels = np.frombuffer(base64.b64decode(data["rgb"]), dtype=np.uint8).reshape(-1, 3)
+    rgb = np.arange(256, dtype=np.float32) / 255
+    linear = np.where(rgb <= .04045, rgb / 12.92, ((rgb+.055)/1.055)**2.4)
+    rgba = np.ones((len(pixels), 4), dtype=np.float32)
+    rgba[:, :3] = linear[pixels]
+    image = bpy.data.images.new(obj.name, width, height, alpha=False)
+    image.pixels.foreach_set(rgba.ravel())
+    image.update()
+    image.pack()
+    tree = obj.active_material.node_tree
+    node = tree.nodes.new("ShaderNodeTexImage")
+    node.image = image
+    node.location = (-365, 560)
+    tree.nodes.active = node
+    shader = tree.nodes["Surface"]
+    for key in ("Base Color", "Emission Color"):
+        tree.links.new(node.outputs["Color"], shader.inputs[key])
+    bpy.context.scene["bas_texture"] = True
+    for area in scene.viewports():
+        area.spaces.active.shading.color_type = "TEXTURE"
+    show_nodes(obj)
+
+
+def grain(obj, kind, data):
+    tree = obj.active_material.node_tree
+    shader = tree.nodes["Surface"]
+    if kind == "noise":
+        coords = tree.nodes.new("ShaderNodeTexCoord")
+        coords.location = (-1110, -190)
+        noise = tree.nodes.new("ShaderNodeTexNoise")
+        noise.name, noise.location = "Grain", (-870, -190)
+        noise.inputs["Scale"].default_value = data["scale"]
+        noise.inputs["Detail"].default_value = 3.2
+        noise.inputs["Roughness"].default_value = .63
+        ramp = tree.nodes.new("ShaderNodeMapRange")
+        ramp.location = (-565, -175)
+        for i, value in enumerate((.21, .78, data["low"], data["high"]), 1):
+            ramp.inputs[i].default_value = value
+        tree.links.new(coords.outputs["Object"], noise.inputs["Vector"])
+        tree.links.new(noise.outputs["Fac"], ramp.inputs[0])
+        tree.links.new(ramp.outputs[0], shader.inputs["Roughness"])
+        show_nodes(obj)
+        return lambda t: None
+    bump = tree.nodes.new("ShaderNodeBump")
+    bump.location = (-285, -310)
+    bump.inputs["Distance"].default_value = data["depth"]
+    tree.links.new(tree.nodes["Grain"].outputs["Fac"], bump.inputs["Height"])
+    tree.links.new(bump.outputs[0], shader.inputs["Normal"])
+    show_nodes(obj)
+
+    def sample(t):
+        bump.inputs["Strength"].default_value = t * data["strength"]
+    return sample
+
+
 def surface(obj, op):
     kind = op["op"]
     if kind in PHASES:
         node_edit(obj, kind)
+        if kind == "shader":
+            for name in op["targets"]:
+                bpy.context.scene.objects[name].active_material = obj.active_material
+        return lambda t: None
+    if kind in ("noise", "bump"):
+        return grain(obj, kind, op["grain"])
+    if kind == "texture":
+        texture(obj, op["texture"])
         return lambda t: None
     if kind == "assign":
         obj.active_material = bpy.data.objects[op["source"]].active_material
@@ -169,6 +239,9 @@ def surface(obj, op):
     pigment, rough = nodes["Pigment"].outputs[0], nodes["Finish"].outputs[0]
     start = Vector(pigment.default_value)
     end = Vector(scene.color(op["color"])) if "color" in op else start
+    glow = inputs["Emission Color"]
+    glow_start = Vector(glow.default_value)
+    glow_end = Vector(scene.color(op["glow"])) if "glow" in op else glow_start
     values = {key: inputs[socket] for key, socket in SOCKETS.items()}
     values["roughness"] = rough
     targets = {**PRESETS.get(op.get("finish"), {}), **op}
@@ -177,6 +250,7 @@ def surface(obj, op):
 
     def sample(t):
         pigment.default_value = start.lerp(end, t)
+        glow.default_value = glow_start.lerp(glow_end, t)
         mat.diffuse_color = pigment.default_value
         for socket, before, after in changes:
             socket.default_value = before + (after - before) * t

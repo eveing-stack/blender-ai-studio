@@ -9,7 +9,7 @@ import traceback
 
 import bpy
 
-from . import bridge as b, guard, modeling, plan, scene, studio
+from . import bridge as b, guard, modeling, scene, studio
 
 
 class Conflict(Exception):
@@ -32,18 +32,31 @@ class Session:
         self.loaded = False
         self.mark()
 
-    def check(self):
+    def check(self, full=False):
+        names = None
+        if not full and time.monotonic() < self.scan and len(self.objects) > 128:
+            names = self.step.affected() if self.step else set()
+        stamp, objects = self.stamp(names)
+        expected = self.objects if names is None else {k: self.objects[k] for k in names if k in self.objects}
         if (bpy.context.mode != "OBJECT" or (bpy.data.is_dirty and not self.dirty)
-                or self.baseline != self.stamp()):
+                or self.baseline != stamp or objects != expected):
             raise Conflict("检测到手动编辑，已脱离控制")
+        if names is None:
+            self.scan = time.monotonic() + 1
 
-    def stamp(self):
+    def stamp(self, names):
+        *meta, objects = scene.signature(names)
         return (bpy.data.filepath, self.path.stat().st_mtime_ns if self.path.is_file() else None,
-                scene.signature())
+                meta), objects
 
-    def mark(self):
+    def mark(self, names=None):
         self.dirty = bpy.data.is_dirty
-        self.baseline = self.stamp()
+        self.baseline, changed = self.stamp(names)
+        if names is None:
+            self.objects = changed
+            self.scan = time.monotonic() + 1
+        else:
+            self.objects.update(changed)
 
     def load(self, s, p):
         n = len(s["versions"])
@@ -60,13 +73,13 @@ class Session:
             for obj in list(bpy.data.objects):
                 bpy.data.objects.remove(obj, do_unlink=True)
         if not bpy.app.background:
-            studio.quality(self.view or s["paused"] or n == len(s["plan"]["steps"]))
+            studio.quality(self.view or s["paused"] or n == len(self.plan["steps"]))
         self.mark()
         self.loaded = True
         if not bpy.app.background:
             guard.enable()
             # open_mainfile temporarily clears context.window. Defer workspace writes.
-            steps = s["plan"]["steps"][:n]
+            steps = self.plan["steps"][:n]
             if n:
                 bpy.app.timers.register(lambda: scene.setup(steps), first_interval=.1)
             else:
@@ -107,10 +120,10 @@ class Session:
 
     def save(self, s, p):
         n = len(s["versions"]) + 1
-        step = s["plan"]["steps"][n-1]
+        step = self.plan["steps"][n-1]
         data = bpy.context.scene
         data["bas_job"], data["bas_step"] = s["id"], n
-        if n == len(s["plan"]["steps"]):
+        if n == len(self.plan["steps"]):
             studio.close_nodes()
             studio.quality(True)
         bpy.context.view_layer.update()
@@ -130,7 +143,7 @@ class Session:
         p.update(step=n, beat=time.time(), live=None)
         s["objects"] = len(data.objects)
         b.log(s, f"{n:02d}  " + step["label"])
-        self.next_step = time.monotonic() + s["plan"]["interval"]
+        self.next_step = time.monotonic() + self.plan["interval"]
 
     def advance(self, s, p, now):
         if self.step is None:
@@ -138,21 +151,38 @@ class Session:
         interval = .22 if bpy.context.scene.get("bas_preview") == "rendered" else .08
         elapsed = min(interval, now - self.last) if self.last is not None else 0
         self.last = now
-        while not self.step.advance(elapsed, finish=bpy.app.background):
+        changed = set()
+        while True:
+            changed.update(self.step.affected())
+            if self.step.advance(elapsed, finish=bpy.app.background):
+                break
+            if bpy.app.background and time.monotonic() - now < .15:
+                continue
+            bpy.context.view_layer.update()
+            self.mark(changed)
             if not bpy.app.background:
-                bpy.context.view_layer.update()
-                self.mark()
-                if now >= self.report:
+                if now >= self.report or (p.get("live") or {}).get("index") != self.step.index+1:
                     p.update(live=self.step.info(), beat=time.time())
                     self.report = now + .12
                 for area in scene.viewports():
                     area.tag_redraw()
-                return
+            else:
+                p.update(live=self.step.info(), beat=time.time())
+            return
+        bpy.context.view_layer.update()
+        self.mark(changed)
+        self.check(full=True)
         self.step = self.last = None
         self.report = 0
         self.save(s, p)
 
     def tick(self):
+        if self.plan is None:
+            with b.transaction(wait=0) as snapshot:
+                if not b.owned(snapshot, self.role, self.token):
+                    raise Conflict("实例身份已失效")
+                self.definition = (snapshot["id"], snapshot.get("plan_sha"), snapshot["plan"])
+            self.plan = b.load_plan(snapshot)
         with b.transaction(wait=0) as s:
             if not b.owned(s, self.role, self.token):
                 raise Conflict("实例身份已失效")
@@ -161,10 +191,10 @@ class Session:
                 self.lease = b.acquire(self.role)
                 if not self.lease or (p["mode"] == "back") != bpy.app.background:
                     raise RuntimeError("身份或制作锁不匹配")
-                self.plan = plan.validate(s["plan"])
-            elif self.plan != s["plan"]:
+            if self.definition != (s["id"], s.get("plan_sha"), s["plan"]):
                 raise Conflict("任务定义已改动，已脱离控制")
-            self.check()
+            self.check(full=bool(p["stop"] or p["refresh"] or p["mode"] != s["target"] or
+                                 guard.request or p["paused"] != s["paused"]))
             if not bpy.app.background:
                 scene.watch_view()
                 if guard.request and p["ready"] and not p["stop"]:
@@ -184,7 +214,7 @@ class Session:
             if not self.loaded or p["refresh"]:
                 self.load(s, p)
                 if p["step"] and not p.get("cursor"):
-                    self.next_step = time.monotonic() + s["plan"]["interval"]
+                    self.next_step = time.monotonic() + self.plan["interval"]
                 if not bpy.app.background:
                     return True
             if p.get("cursor"):
@@ -207,7 +237,7 @@ class Session:
                     if self.step:
                         p["live"] = self.step.info()
                     b.log(s, "已暂停" if p["paused"] else "已继续")
-                total = len(s["plan"]["steps"])
+                total = len(self.plan["steps"])
                 if not p["paused"] and p["step"] < total and now >= self.next_step:
                     self.advance(s, p, now)
                 if p["step"] == total and bpy.app.background:

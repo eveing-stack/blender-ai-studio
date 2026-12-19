@@ -1,6 +1,6 @@
 # Watch a Blender project take shape
 
-**v0.2.0** · [Add-on](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-source.zip) · [Upgrade notes](../CHANGELOG.md)
+**v0.3.0** · [Add-on](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-source.zip) · [Upgrade notes](../CHANGELOG.md)
 
 [Home](../README.en.md) · [中文图文教程](tutorial.md) · [Plan reference](../README.en.md#plan-reference) · [Tests](../TESTING.md)
 
@@ -8,7 +8,7 @@
 
 If the add-on is enabled, start a **fresh instance** of Steam Blender 5.3. Move the pointer over the 3D Viewport, press **N** and select **AI Studio**. Existing instances keep their loaded Python code. Leave any ongoing render alone.
 
-For first-time installation, choose **Edit → Preferences → Add-ons → menu → Install from Disk**. Select `BlenderAIStudio-0.2.0.zip`, enable **Blender AI Studio** and save preferences. Repeat in Blender 4.5 if needed. The source ZIP is for development.
+For first-time installation, choose **Edit → Preferences → Add-ons → menu → Install from Disk**. Select `BlenderAIStudio-0.3.0.zip`, enable **Blender AI Studio** and save preferences. Repeat in Blender 4.5 if needed. The source ZIP is for development.
 
 ![English panel with Blender itself using Simplified Chinese](images/english.png)
 
@@ -21,15 +21,17 @@ Click **Try live modeling (demo)** to build the Sea Salt camera in a separate wi
 - Watch the camera body stretch. An orange outline marks the moving face during extrusion. Watch the bevel modifier widen, followed by the details on the lens, grip and controls.
 - The live readout tracks the current object and action. **Saved** advances only when a complete step has been written and verified. Zero saves during the first operation is expected.
 - Orbit with the middle mouse button, pan with Shift and middle mouse, and zoom with the wheel. Manual navigation pauses automatic framing while construction continues. Use **Resume following** to return to the current shot.
-- Click **Pause** during an extrusion and orbit to inspect the intermediate mesh. **Resume** continues from that position. The background process checks pause requests between complete steps.
+- Click **Pause** during an extrusion and orbit to inspect the intermediate mesh. **Resume** continues from that position. The background process computes each action directly and checks pause requests between instructions in long steps.
 
 ![Paused writer after changing the viewing angle](images/writer_paused.png)
 
 ## 3. Ask Codex to control this project
 
-Use a Codex session with local command access. Give it the full path to `studio.ps1` from the matching source archive and explicitly request Blender AI Studio. Check `status` before starting. Replace the radio with your own brief.
+**With the add-on**, explicitly request Blender AI Studio and give Codex the absolute path to the source folder's `studio.ps1`. Check `status`, validate the plan, submit it using `new <plan> --mode front` and verify the job ID, a ready foreground writer and a changing `live` operation. Changing the mode of an existing project uses its current job ID. A controller showing no project has no managed job in its account and Blender version.
 
-> Use Steam Blender 5.3 and the local Blender AI Studio V0.2.0. Check the current job and preserve unfinished work. Write an independent JSON plan for a tabletop radio using examples/studio-radio.json as a reference. Show the blockout, grille, knobs and antenna, then plastic, metal and glass nodes. Add key, fill and rim lights in sequence and pull back to the complete product. Validate the plan before starting in the foreground. Keep viewing protection on. Bind all control commands to this job ID. Leave my other Blender instances and renders alone.
+**With native Python**, request a new Blender instance using only bpy. For interactive work, launch `blender.exe --factory-startup --disable-autoexec --python build.py`. Return control from short `bpy.app.timers` callbacks after updating each small mesh section. For background execution, add `--background` before `--python`. Check `bpy.app.background` in the script, run the full loop in background mode and save explicitly. An external script must implement its own checkpoint and resume logic if you want to change modes. The add-on has no control over these processes.
+
+> Use Steam Blender 5.3 and the local Blender AI Studio V0.3.0. Check the current job and preserve unfinished work. Write an independent JSON plan for a tabletop radio using examples/studio-radio.json as a reference. Show the blockout, grille, knobs and antenna, then plastic, metal and glass nodes. Add key, fill and rim lights in sequence and pull back to the complete product. Validate the plan before starting in the foreground. Keep viewing protection on. Bind all control commands to this job ID. Leave my other Blender instances and renders alone.
 
 | Follow-up request | Command and expected result |
 |---|---|
@@ -47,6 +49,8 @@ Switching modes starts a new process. A normal handoff preserves the current ope
 ![Viewer with a completed checkpoint](images/viewer_done.png)
 
 ## 4. Run a project outside the add-on
+
+See the [surface guide](surfaces.en.md) for a panel generator and operation reference. Load the [ceramic vessel](../examples/surfaces.json) to see the body loft, a revolved rim, a curved handle and a thickened badge. The orange working edge exists only during the operation. Custom surfaces use section data or an ordered list of faces. You can measure a prior model and create a new task from its profiles. The original modeling history cannot be inferred from a finished file.
 
 Extract [studio-radio.json](../examples/studio-radio.json) from the source ZIP. Use **Load JSON project** to select it. This external file uses the same plan interface as any custom project, with 27 steps and 158 instructions. The result contains 48 meshes, three area lights and one camera.
 
@@ -114,8 +118,6 @@ For 4.5 change `$version` to `'4.5'`. Replace `status` with `validate "full-path
 | A whole part appears at once | Check for a foreground writer. Viewers refresh by checkpoint and background jobs skip in-between samples. Opening a finished file cannot replay its construction. |
 | A returned writer is still | If paused, choose **Resume**. If done, use **Show saved files** to find the finished project. |
 | The old add-on is still visible | Check **About** in a fresh instance and use the matching CLI source folder. Leave any existing renders alone. |
-
-**Native Python**  You can ask Codex to use only `bpy` and `bmesh` in a separate Blender instance. Use short `bpy.app.timers` callbacks to update the foreground viewport. For `--background --python build.py`, implement the complete loop and save explicitly. Standalone scripts need their own checkpoint and resume logic. You can leave the add-on installed.
 
 **Examples**  Extract the guide archive and load JSON files from its `examples` folder. For `studio.ps1`, extract the corresponding source archive and open PowerShell in the directory that contains the script.
 

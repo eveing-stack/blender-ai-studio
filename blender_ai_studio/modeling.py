@@ -8,16 +8,21 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-from . import scene, studio
-from .plan import SHAPES, require
+from . import scene, studio, surfaces
+from .plan import SHAPES, SURFACES, require
 
 
 def actions(step):
     for op in step["ops"]:
         if op["op"] == "material":
             for kind in studio.PHASES:
-                yield dict(op=kind, name=op["name"], duration=.7)
+                yield dict(op=kind, name=op["name"], duration=.7, targets=op.get("targets", []))
+            if "texture" in op:
+                yield dict(op="texture", name=op["name"], duration=1, texture=op["texture"])
         yield op
+        if "grain" in op:
+            for kind in ("noise", "bump"):
+                yield dict(op=kind, name=op["name"], duration=.9, grain=op["grain"])
         if op.get("bevel"):
             yield dict(op="bevel", name=op["name"], width=op["bevel"], duration=.55)
 
@@ -156,13 +161,26 @@ def extend(obj, op, base=False):
 
 
 def change(obj, op):
-    if op["op"] == "bevel":
+    if op["op"] == "wall":
+        mod = obj.modifiers.new("Wall", "SOLIDIFY")
+        mod.offset = op.get("offset", -1)
+        mod.use_even_offset = op.get("even", True)
+
+        def sample(t):
+            mod.thickness = op["thickness"] * t
+
+    elif op["op"] == "bevel":
         mod = obj.modifiers.get("Edge")
         initial = mod.width if mod else 0
         if not mod:
             mod = obj.modifiers.new("Edge", "BEVEL")
         mod.segments = op.get("segments", 6)
         mod.harden_normals = True
+        mod.angle_limit = math.radians(op.get("angle", 30))
+        mod.use_clamp_overlap = op.get("clamp", True)
+        if op.get("weighted") and not obj.modifiers.get("Normals"):
+            normals = obj.modifiers.new("Normals", "WEIGHTED_NORMAL")
+            normals.keep_sharp = True
 
         def sample(t):
             mod.width = initial + (op["width"] - initial) * t
@@ -201,10 +219,15 @@ def begin(op):
     if kind == "camera":
         scene.create(op)
         return scene.travel(dict(op, op="view")) if "duration" in op else None
+    if kind == "group":
+        scene.create(op)
+        return None
+    if kind in SURFACES:
+        return surfaces.build(scene.create(op), op)
     if kind in SHAPES:
         return build(scene.create(op), op)
     obj = bpy.context.scene.objects[op["name"]]
-    if kind in (*studio.PHASES, "material", "assign", "tune"):
+    if kind in (*studio.PHASES, "noise", "bump", "texture", "material", "assign", "tune"):
         return studio.surface(obj, op)
     if kind == "stretch":
         return resize(obj, op)
@@ -227,13 +250,19 @@ class Step:
                 self.fraction = fraction
                 self.advance(0)
 
+    def affected(self):
+        op = self.ops[self.index]
+        return {op.get("name", ""), *op.get("targets", [])}
+
     def advance(self, elapsed, finish=False):
         op = self.ops[self.index]
         if self.sample is None:
             self.sample = begin(op)
         if self.sample is not None:
             duration = op.get("duration", .65 if op["op"] in SHAPES else 1.25)
-            f = 1 if finish else min(1, max(.001, self.fraction + elapsed / duration))
+            # Keep intermediate geometry visible even when a dense scene draws slowly.
+            delta = min(.32, elapsed / duration)
+            f = 1 if finish else min(1, max(.001, self.fraction + delta))
             self.fraction = f
             self.sample(f * f * (3 - 2 * f))
             if f < 1:
@@ -247,6 +276,14 @@ class Step:
         t = self.fraction
         extra = {k: op[k] for k in ("distance", "face", "factor", "finish") if k in op}
         obj = bpy.context.scene.objects.get(op.get("name", ""))
+        if t and op["op"] in (*SURFACES, "wall"):
+            if obj.type == "CURVE":
+                spline = obj.data.splines[0]
+                extra["points"] = len(spline.bezier_points) + len(spline.points)
+            else:
+                extra.update(verts=len(obj.data.vertices), faces=len(obj.data.polygons))
+            if op["op"] == "wall":
+                extra["thickness"] = obj.modifiers["Wall"].thickness
         if t and op["op"] == "bevel":
             extra["width"] = obj.modifiers["Edge"].width
         if t and op["op"] in ("light", "relight"):
@@ -256,4 +293,4 @@ class Step:
             extra.update(roughness=mat.roughness, metallic=mat.metallic,
                          transmission=mat.node_tree.nodes["Surface"].inputs["Transmission Weight"].default_value)
         return dict(op=op["op"], name=op.get("name", ""), index=self.index + 1,
-                    total=len(self.ops), fraction=t, amount=t*t*(3-2*t), **extra)
+                    total=len(self.ops), objects=len(bpy.context.scene.objects), fraction=t, amount=t*t*(3-2*t), **extra)

@@ -1,8 +1,8 @@
 # Blender AI Studio
 
-**V0.2.0 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
+**V0.3.0 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
 
-[**Download add-on v0.2.0**](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-source.zip) · [Changelog](CHANGELOG.md)
+[**Download add-on v0.3.0**](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0.zip) · [Offline guides and examples](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-guide.zip) · [Source and CLI](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-source.zip) · [Changelog](CHANGELOG.md)
 
 [English walkthrough](docs/tutorial.en.md) · [简体中文](README.md) · [External project](examples/studio-radio.json) · [Tests](TESTING.md) · [Build](PACKAGING.md) · [Contributing](CONTRIBUTING.md)
 
@@ -12,9 +12,11 @@ Inspect a mesh as its faces move, follow live material node edits and watch the 
 
 ![Final viewport of the external Cove R1 project in Steam Blender](docs/images/final.png)
 
+**Upgrading from 0.2**  Read the [migration notes](CHANGELOG.md) and try the [vessel](examples/surfaces.json). The 200-object limit has been lifted. See the [surface guide](docs/surfaces.en.md) for the new operations.
+
 ## Getting started
 
-1. Download **BlenderAIStudio-0.2.0.zip** from [Releases](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.2.0) and keep it compressed for installation. Extract the guide or source ZIP separately. GitHub’s automatic source archives are for [building from source](PACKAGING.md).
+1. Download **BlenderAIStudio-0.3.0.zip** from [Releases](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.3.0) and keep it compressed for installation. Extract the guide or source ZIP separately. GitHub’s automatic source archives are for [building from source](PACKAGING.md).
 2. In the target Blender version, choose **Edit → Preferences → Add-ons → menu → Install from Disk**. Select the add-on ZIP, enable **Blender AI Studio** and save preferences. Stop managed workers before upgrading. Existing render processes can stay open.
 3. Open a new Blender window. In the 3D View press **N → AI Studio**. Choose **Follow Blender**, **简体中文** or **English**. Start with **Try live modeling (demo)** or **Load JSON project** and the [radio plan](examples/studio-radio.json).
 4. Orbit with the middle mouse button, pan with Shift and middle mouse, and zoom with the wheel. Moving the view suspends automatic framing. **Resume following** returns to the current shot. **Take over editing** pauses the writer and verifies an independent editable copy.
@@ -22,7 +24,9 @@ Inspect a mesh as its faces move, follow live material node edits and watch the 
 
 ## Drive a real project from Codex
 
-> Use the installed Steam version of Blender AI Studio V0.2.0. Check status first. Write a new JSON plan for my project, including blockout, details, material nodes, three-point lighting and a final shot. Validate it before starting in the foreground. Respect any unfinished job and bind subsequent commands to the new job ID. Leave other Blender projects and renders alone.
+In a new conversation, ask for foreground modeling with the Blender AI Studio add-on and provide the path to `studio.ps1` in your source folder. The controller needs a project submitted through the bridge. Independent Python scripts have their own lifecycle. See [the walkthrough](docs/tutorial.en.md).
+
+> Use the installed Steam version of Blender AI Studio V0.3.0. Check status first. Write a new JSON plan for my project, including blockout, details, material nodes, three-point lighting and a final shot. Validate it before starting in the foreground. Respect any unfinished job and bind subsequent commands to the new job ID. Leave other Blender projects and renders alone.
 
 In PowerShell from the source root, use the default Steam library or set `$env:BAS_BLENDER` to a trusted `blender.exe`. The local script uses Blender's bundled Python. File arguments are relative to the source root.
 
@@ -50,17 +54,23 @@ The [walkthrough](docs/tutorial.en.md) also shows direct Python invocation. Code
 
 ## Plan reference
 
-Use UTF-8 JSON up to 256 KiB. Top-level fields are `name`, `interval` (0.25–60 seconds between saved steps) and `steps`. A plan contains 1–80 steps, each with a `label` and 1–16 `ops`. Create up to 200 uniquely named objects. Names accept 1–32 word characters, spaces, dots, hyphens or middle dots, up to 60 UTF-8 bytes.
+Use UTF-8 JSON up to 128 MiB. Top-level fields are `name`, `interval` (0.25–60 seconds between saved steps) and `steps`. Each nonempty plan contains steps with a `label` and one or more `ops`. Object, step and operation counts have no separate cap. Each surface allows up to one million sampled points. Use unique names and save checkpoints per assembly. Memory, storage and viewport performance constrain large projects. Names accept 1–32 word characters, spaces, dots, hyphens or middle dots, up to 60 UTF-8 bytes.
 
 Every action has `op` and, except for `view` and `preview`, a `name`. Optional `duration` controls nominal foreground motion from 0.12 to 15 seconds, except for `preview` and `assign`. Node setup, connections and inline box bevels take additional time. Slow viewports can extend the duration. Brackets mark optional fields.
 
 | Operation | Parameters | Effect |
 |---|---|---|
+| `group` | `at [rot parent collection]` | Create an assembly transform |
+| `grid` | `at color rows [cyclic cap flip smooth subdivisions uv]` | Sweep equal length profiles with optional cubic interpolation |
+| `loft`, `lathe` | `at color` and `sections` or `profile` | Loft ellipses or revolve a profile with optional `segments cap flip subdivisions` |
+| `tube` | `at color path radius [bezier cyclic resolution]` | Extend an editable polyline or Bézier path |
+| `mesh` | `at color vertices faces [smooth uv]` | Build arbitrary topology in face order |
+| `wall` | `thickness [offset even]` | Gradually thicken a mesh shell |
 | `box`, `cylinder`, `sphere`, `torus` | `at size color [rot]` | Extrude a base or sweep a profile. A box allows `bevel` up to half the shortest edge |
 | `stretch` | `size [anchor]` | Resize the local bounding box with an optional fixed side |
 | `extrude` | `face distance [taper]` | Extrude along a local normal by 0.001–100 and scale the end by 0.1–3 |
 | `inset` | `face factor` | Retain 0.05–0.98 of the original edge length |
-| `bevel` | `width [segments]` | Animate a bevel modifier, width 0.0001–10 and 1–12 segments. Blender clamps overlap |
+| `bevel` | `width [segments angle clamp weighted]` | Animate a bevel modifier, width 0.000001–10 and 1–12 segments. Overlap clamping defaults to on |
 | `move`, `rotate` | `at [rot]`, `rot` | Move or rotate existing geometry |
 | `paint` | `color` | Replace the surface with a basic color |
 | `preview` | `mode [strength]` | Choose `solid` or `rendered`. Rendered mode uses Cycles CPU with environment strength 0–3 |
@@ -68,9 +78,13 @@ Every action has `op` and, except for `view` and `preview`, a `name`. Optional `
 | `tune`, `assign` | Color or physical parameters, `source` | Tune or share a node material. Shared objects update together |
 | `light`, `relight` | `at target power width [color]` | Create or adjust an area light, 0–5000 W and width 0.01–50 |
 | `view`, `focus` | `at target`, `[direction] [distance]` | Frame a shot or an object's bounds. Add `duration` for smooth view changes after the first shot |
-| `camera` | `at target lens` | Create a 10–200 mm scene camera. The last one becomes active |
+| `camera` | `at target lens [ortho]` | Create a 10–500 mm scene camera. The last one becomes active |
 
 Vectors have three components. `at`, `target` and `direction` use −100 through 100. Each `size` component is 0.001–100. Cylinders run along local Z and the third torus dimension scales the tube height. `rot` is XYZ Euler rotation in degrees, ±360. Signed local axes `+X`, `-X`, `+Y`, `-Y`, `+Z` and `-Z` specify `face` or `anchor`. Extrude and inset require a unique flat box end or a cylinder cap. Colors are six-digit sRGB hex without a hash. `roughness`, `metallic`, `specular` and `transmission` range from 0 to 1. `ior` ranges from 1 to 3. Validation checks syntax and references. Blender checks actual geometry during execution.
+
+Use `rot`, `parent` and `collection` on custom geometry. Loft sections use [cx, cy, z, rx, ry] and lathe profiles use [z, radius]. Both radii must be positive. Grid and mesh UVs use a pair per vertex. Use 1–64 subdivisions and 3–8192 segments for profiles. See the [ceramic vessel example](examples/surfaces.json).
+
+A material can specify additional `targets`, `coat`, `coat_roughness`, `glow`, `emission` and a procedural `grain` with scale, depth, strength, low and high roughness. A `texture` embeds width, height and raw bottom-up sRGB8 pixels as Base64 in `rgb`. New lights support `shape` and `height`. A camera accepts `ortho` for orthographic width.
 
 ## Scope and storage
 

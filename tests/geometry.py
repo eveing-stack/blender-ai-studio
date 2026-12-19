@@ -22,6 +22,7 @@ def check(mesh):
 
 
 def run():
+    surfaces()
     for kind, counts in (("sphere", (922, 960)), ("torus", (1024, 1024)), ("cylinder", (128, 66))):
         sample = m.begin(dict(op=kind, name="Test " + kind, size=[2, 2, 1], at=[0, 0, 0], color="EDDCCB"))
         mesh = bpy.data.objects["Test " + kind].data
@@ -70,3 +71,37 @@ def run():
         sample(1)
     assert not any(mat.name.endswith(".001") for mat in bpy.data.materials if mat.name.startswith("BAS_"))
     print("PASS all 6 local faces, manifold caps, evaluated bevel, material and move", flush=True)
+
+
+def surfaces():
+    m.begin(dict(op="group", name="Unit", at=[1, 0, 0]))
+    cases = [
+        dict(op="loft", sections=[[0, 0, 0, 1, 1], [.2, 0, 1, 1.5, 1], [0, 0, 2, .7, .4]],
+             subdivisions=8, segments=96),
+        dict(op="lathe", profile=[[0, 1], [1, 1.25], [2, .8]], segments=128, subdivisions=6),
+        dict(op="grid", rows=[[[x, 0, z] for x in range(8)] for z in range(20)]),
+        dict(op="mesh", vertices=[[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+             faces=[[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]]),
+        dict(op="tube", path=[[i, i%2, 0] for i in range(30)], radius=.03, cyclic=True, bezier=True)]
+    for case in cases:
+        name = case["op"]
+        op = dict(case, name=name, at=[0, 0, 0], color="8797AA", parent="Unit")
+        sample = m.begin(op)
+        obj = bpy.data.objects[name]
+        sizes = []
+        for t in (.1, .5, 1):
+            sample(t)
+            data = obj.data
+            sizes.append(len(data.splines[0].bezier_points) if name == "tube" else len(data.polygons))
+        assert sizes[0] < sizes[1] < sizes[2], (name, sizes)
+        if name in ("loft", "lathe", "mesh"):
+            check(data)
+        if name == "tube":
+            assert data.splines[0].use_cyclic_u and sizes[-1] == 30
+        if name == "grid":
+            sample = m.begin(dict(op="wall", name=name, thickness=.03))
+            sample(.4)
+            assert abs(obj.modifiers["Wall"].thickness - .012) < 1e-6
+            sample(1)
+        assert obj.parent.name == "Unit"
+    print("PASS progressive loft, lathe, grid, wall, mesh and cyclic Bezier tube", flush=True)

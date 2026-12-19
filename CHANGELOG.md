@@ -2,6 +2,28 @@
 
 © 2026 EVEING · [@eveing-stack](https://github.com/eveing-stack) · [GPL-3.0-or-later](LICENSE)
 
+## v0.3.0 · 高精度曲面与大型项目 / Precision surfaces and large projects
+
+[发布与下载 / Release](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.3.0) · [中文图文教程](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.0/docs/tutorial.md) · [English guide](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.0/docs/tutorial.en.md) · [测试记录 / Tests](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.0/TESTING.md)
+
+- 移除 200 个对象、80 步及每步 16 条操作的固定限制。计划上限为 128 MiB，单片网格最多 100 万个采样点。实际容量还受可用内存、磁盘和视口性能影响。
+- 新增截面放样、旋转成形、点阵曲面、管线、按面构建网格和壁厚。用 [陶瓷器皿示例](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.0/examples/surfaces.json) 观察器身、口沿、把手和标牌逐步形成。
+- 支持组件层级、集合、逐顶点 UV、共享材质、清漆、发光、纹理、不同形状的面光和正交相机。查看[曲面参数](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.0/docs/surfaces.md)。
+- 新任务单独保存计划并校验摘要。大型场景分阶段核对编辑冲突，交接与存档前复核全场景。后台在操作之间检查暂停请求，完整步骤结束后才写入检查点。
+- 在 Steam Blender 5.3.1 上完成 3,338 个对象、24 个存档的大型项目交接及重开核对。4,096 个对象的测试范围为计划解析与存储。
+
+**从 v0.2.0 升级**　可直接安装 v0.3.0，并改用同版本源码中的 `studio.ps1`。新版可读取 v0.2.0 的内嵌计划。升级前请备份完整存档并结束受管任务。若要退回旧版，请保留新版本的独立备份，使用升级前的任务数据。旧版无法执行新增的曲面指令。
+
+**English**
+
+The fixed caps on objects, steps and operations per step are removed. Plans are limited to 128 MiB and each mesh to one million samples. Memory, disk space and viewport speed still matter. The [surface guide](https://github.com/eveing-stack/blender-ai-studio/blob/v0.3.0/docs/surfaces.en.md) covers lofts, revolved profiles, grids, editable tubes, face lists and wall thickness. The release adds groups, collections, UVs, shared materials, clear coat, emission, textures, shaped area lights and orthographic cameras.
+
+New plans are stored separately and checked by digest. Large scenes receive full conflict checks before saves and handoffs. The background worker checks pause requests between operations. Checkpoints commit only at step boundaries. A Steam Blender 5.3.1 project reopened with 3,338 objects after 24 steps and multiple mode changes. The 4,096-object test covers parsing and storage.
+
+**Upgrading from v0.2.0**
+
+Back up completed saves and finish managed work first. Use the matching v0.3.0 bridge. The new reader understands inline v0.2.0 plans. For a rollback, keep newer saves separately and restore the data backed up before upgrading. Earlier versions cannot execute new surface operations.
+
 ## v0.2.0 · 实时建模与观看保护 / Live modeling and protected viewing
 
 [发布与下载 / Release](https://github.com/eveing-stack/blender-ai-studio/releases/tag/v0.2.0) · [中文图文教程](https://github.com/eveing-stack/blender-ai-studio/blob/v0.2.0/docs/tutorial.md) · [English guide](https://github.com/eveing-stack/blender-ai-studio/blob/v0.2.0/docs/tutorial.en.md) · [测试记录 / Tests](https://github.com/eveing-stack/blender-ai-studio/blob/v0.2.0/TESTING.md)

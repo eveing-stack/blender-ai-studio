@@ -1,15 +1,15 @@
-# V0.2.0 验收记录 / Verification
+# V0.3.0 验收记录 / Verification
 
-Windows x64 · 2026-12-19 · © 2026 EVEING
+Windows x64 · 2026-12-20 · © 2026 EVEING
 
-| Blender | 自带 Python / Bundled Python | 单元测试 / Unit | 实际项目 / Project | 保护与交接 / Protection | 安装与恢复 / Acceptance | 界面与冲突 / GUI |
-|---|---|---|---|---|---|---|
-| Steam 5.3.1 | 3.13.13 | 10/10 | PASS · 27/27 | PASS | PASS | PASS |
-| 4.5.3 LTS | 3.11.11 | 10/10 | PASS · 27/27 | PASS | PASS | PASS |
+| Blender | 单元测试 / Unit | 曲面几何 / Surfaces | 保护与交接 / Handoff | 全新安装、重启与卸载 / Installation |
+|---|---|---|---|---|
+| Steam 5.3.1 | 12/12 | PASS | PASS | PASS |
+| 4.5.3 LTS | 12/12 | PASS | PASS | PASS |
 
 GitHub 发布包 SHA-256 / Published add-on SHA-256
 
-`43b06b3b3f9f3241e3e082c22090baa43dd94adbb3c43f50d74f22a954730152`
+`e562328d4c6ba9b32212f470d62cc7b7f5d31b812f1dea2990d38c22785480d4`
 
 发布版将维护者资料和项目链接更新为 `@eveing-stack`，并更新了版权文件。下文的项目与视口记录来自相同建模代码的验收构建。发布包另行验证安装、重启、语言切换、几何操作和卸载。
 
@@ -17,7 +17,14 @@ The release updates the maintainer handle, URLs and copyright notice. The projec
 
 验收构建 SHA-256 / Original test build SHA-256
 
-`d323b1e3e3632209dae6f9c43a4c082899ddb2dd346325167a1fe25c1439eaf2`
+`bbbd014af315a3adcf084e47a474d106381e40b4c1dec2d085b38f4f28db8ec8`
+
+- 4,096 个对象、82 个步骤的任务通过解析与计划存储测试。篡改任务文件会阻止重新加载。该项仅测试桥接与文件读写。两套 Blender 中均实测截面放样、旋转成形、开放曲面、壁厚、任意面片和闭合贝塞尔管线的中途与完成状态。
+- 在 Steam 5.3.1 上用一份本地项目进行 24 步、6,520 条操作的前后台交接测试。生成曲面时暂停，切后台、回前台再转后台，动作进度与统计数保持不变。恢复后从第一个检查点一路保存到第 24 版。重开末版对象共 3,338 个，含 3,002 个主体网格、281 条曲线、36 个组件、1 个地台、10 台相机和 8 盏灯。逐件对比局部顶点及控制点、面绕序、父子层级、世界矩阵和修改器参数，主体计算后为 3,801,412 个三角面。没有将参考图对象、客户文件、测试录像或该任务计划加入分发包。
+- 部分大型步骤在指令之间响应后台暂停，只有整步完成才写入版本。交接会重建未保存步骤，耗时与步骤大小有关。大场景每帧核查当前操作涉及的对象，约每秒复核全场景，并在交接和存档前核查。工作区关闭、硬件中断和人为编辑仍需从完整检查点恢复。
+- 两套版本均在不同的干净进程里复核了插件加载和启用状态、语言设置和其他插件列表。个人偏好文件在此次从 V0.2.0 升级前后字节一致。
+
+The 4,096-object test exercises plan validation and storage. The Blender tests check real intermediate topology and modifier values. A separate private 24-step, 6,520-operation project ran in Steam 5.3.1. Its first growing surface survived three transfers while paused. The final background save reopened with 3,338 objects and 3,801,412 evaluated model triangles. Local coordinates, transforms, topology, parent relationships and modifier parameters were compared with the project reference. The private plan and creative assets are excluded. Large scenes receive scoped object checks during edits and full checks periodically and at handoff and save. Only completed steps are durable.
 
 ## 复现 / Reproduce
 
@@ -29,7 +36,7 @@ Run from a short, writable source path in an interactive Windows session with de
 $blender = (Resolve-Path -LiteralPath (Read-Host 'Full path to blender.exe without quotes')).Path
 $version = '5.3'
 $py = Join-Path (Split-Path -Parent $blender) "$version\python\bin\python.exe"
-$zip = 'outputs/BlenderAIStudio-0.2.0.zip'
+$zip = 'outputs/BlenderAIStudio-0.3.0.zip'
 & $py -B -X utf8 -m unittest discover -s tests -v
 if ($LASTEXITCODE) { throw 'Unit tests failed' }
 & $py -B -X utf8 package.py
@@ -51,7 +58,9 @@ Get-ChildItem -Path work -Filter result.log -Recurse |
 
 Use `tests/desktop.py` to create a private desktop that is never activated. The Windows Job Object scopes cleanup to the test process and its descendants. Do not run the helper scripts directly. Expect exit code zero and the four markers listed above. Append `--capture` to the project test for dense window captures. Allow several GB of disk space. No capture or input injection tools ship in the installer.
 
-## 核对结果 / Observations
+## V0.2.0 历史验收与预览基线 / Previous release and preview baseline
+
+以下收音机样本、帧数和预览质量对照记录来自 V0.2.0。The radio timings, samples and visual comparisons below were recorded for V0.2.0.
 
 1. **安装与语言**。在全新配置中调用 Blender 原生安装、启用、保存偏好、重开、禁用及移除，核对安装文件、面板注册与计时器注销。分别验证简体中文和英文自动跟随、手动覆盖、重启记忆、恢复自动，以及制作与观察同步。测试切换插件选项时断言 Blender 的语言保持不变。
 2. **几何与控制权**。检查六个局部方向的锚定拉伸、内插、挤出、倒角求值后网格、正体积、流形、圆柱封口、球体和圆环逐圈生成。拒绝重复新建、错误任务编号、已有制作端时强行恢复、错误身份和第二把写锁。

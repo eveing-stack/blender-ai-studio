@@ -196,7 +196,37 @@ EN = dict(row.split("|", 1) for row in """
 已暂停并接管独立副本|Paused for editing a copy
 已继续|Resumed
 观察窗口已离线|Viewer disconnected
-JSON 超过 256 KiB|JSON exceeds 256 KiB
+JSON 超过 128 MiB|JSON exceeds 128 MiB
+微纹理参数无效|Invalid grain settings
+创建噪波纹理|Create noise texture
+微调表面凹凸|Tune bump strength
+建立组件|Create group
+铺设曲面|Build surface
+截面放样|Loft sections
+旋转成形|Revolve profile
+沿线铺管|Sweep tube
+构建网格|Build mesh
+增加壁厚|Thicken shell
+连接纹理|Connect texture
+对象|objects
+顶点|verts
+面|faces
+控制点|points
+曲面采样数量无效|Invalid surface sample count
+需要至少两个采样点|At least two samples required
+采样点维数不符|Invalid point dimension
+需要有效的面索引|Invalid face indices
+需要至少两个截面|At least two sections required
+截面点数不一致|Inconsistent row lengths
+仅闭合截面可封口|Only closed sections support caps
+截面半径需为正数|Section radius must be positive
+UV 与顶点数量不一致|UV count must match vertex count
+父级组不存在|Parent group missing
+选项需为布尔值|Expected a boolean
+曲线不支持此网格操作|Mesh operation unavailable on curve
+材质目标不存在|Material target missing
+纹理格式无效|Invalid raw texture
+灯光形状无效|Invalid light shape
 不能拉伸零厚度网格|Cannot stretch a flat mesh
 任务字段不正确|Invalid project fields
 任务定义已改动，已脱离控制|Plan changed. Detached
@@ -232,8 +262,7 @@ JSON 超过 256 KiB|JSON exceeds 256 KiB
 模式无效|Invalid mode
 此版本尚未保存|Version not saved yet
 步骤字段不正确|Invalid step fields
-每个任务最多 200 个对象|Max 200 objects per project
-每步需要 1 到 16 个操作|Use 1 to 16 actions per step
+每步需要至少一个操作|At least one operation per step
 版本校验失败，请恢复更早版本|Damaged file. Restore earlier step
 端面应为 ±X、±Y 或 ±Z|Use ±X, ±Y or ±Z
 端面过大或过小，请调整收放比例|Cap out of range. Adjust taper
@@ -247,7 +276,7 @@ JSON 超过 256 KiB|JSON exceeds 256 KiB
 请明确选择恢复存档|Select Recover saved step
 身份或制作锁不匹配|Identity or writer lock mismatch
 需有节点材质和调节参数|Provide a node material and parameters
-需要 1 到 80 个步骤|Use 1 to 80 steps
+需要至少一个步骤|At least one step required
 需要三维数组|Expected three components
 需要唯一平整的端面，请检查挤出方向|Choose one flat end face
 需要指定 blender.exe 的完整路径|Use the full path to blender.exe

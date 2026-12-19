@@ -7,7 +7,7 @@ import math
 import bpy
 from mathutils import Vector
 
-from .plan import SHAPES
+from .plan import GEOMETRY
 
 
 def color(hex_value):
@@ -55,11 +55,12 @@ def _draw_cap():
     batch.draw(shader)
 
 
-def outline(obj=None, points=None):
+def outline(obj=None, points=None, closed=True):
     # Pure viewport feedback. Never add guide geometry to the editable model.
     global _outline, _points
     if points:
-        _points = [obj.matrix_basis @ p for p in points + points[:1]]
+        matrix = obj.parent.matrix_world @ obj.matrix_basis if obj.parent else obj.matrix_basis
+        _points = [matrix @ p for p in points + (points[:1] if closed else [])]
         if not _outline:
             _outline = bpy.types.SpaceView3D.draw_handler_add(_draw_cap, (), "WINDOW", "POST_VIEW")
     elif _outline:
@@ -146,7 +147,7 @@ def setup(steps):
     for area in viewports():
         space = area.spaces.active
         space.shading.type = bpy.context.scene.get("bas_preview", "solid").upper()
-        space.shading.color_type = "MATERIAL"
+        space.shading.color_type = "TEXTURE" if bpy.context.scene.get("bas_texture") else "MATERIAL"
         space.shading.show_cavity = True
         space.overlay.show_overlays = False
         space.show_region_ui = True
@@ -161,19 +162,41 @@ def setup(steps):
 def create(op):
     kind = op["op"]
     name = op["name"]
-    if kind in SHAPES:
-        obj = bpy.data.objects.new(name, bpy.data.meshes.new(name))
-        bpy.context.scene.collection.objects.link(obj)
-        bpy.context.view_layer.objects.active = obj
-        paint(obj, op["color"])
+    if kind in GEOMETRY or kind == "group":
+        container = bpy.context.scene.collection
+        if "collection" in op:
+            child = container.children.get(op["collection"])
+            if not child:
+                child = bpy.data.collections.new(op["collection"])
+                container.children.link(child)
+            container = child
+        data = None
+        if kind == "tube":
+            data = bpy.data.curves.new(name, "CURVE")
+        elif kind != "group":
+            data = bpy.data.meshes.new(name)
+        obj = bpy.data.objects.new(name, data)
+        container.objects.link(obj)
+        if "parent" in op:
+            obj.parent = bpy.context.scene.objects[op["parent"]]
+        if data:
+            bpy.context.view_layer.objects.active = obj
+            paint(obj, op["color"])
+        else:
+            obj.empty_display_size = .02
     else:
         if kind == "light":
             data = bpy.data.lights.new(name, "AREA")
             data.energy = op["power"]
             data.size = op["width"]
+            data.shape = op.get("shape", "SQUARE")
+            if "height" in op:
+                data.size_y = op["height"]
         else:
             data = bpy.data.cameras.new(name)
             data.lens = op["lens"]
+            if "ortho" in op:
+                data.type, data.ortho_scale = "ORTHO", op["ortho"]
         obj = bpy.data.objects.new(name, data)
         bpy.context.scene.collection.objects.link(obj)
         if kind == "camera":
@@ -196,6 +219,11 @@ def mesh_signature(mesh):
 def data_signature(obj):
     if obj.type == "MESH":
         return mesh_signature(obj.data)
+    if obj.type == "CURVE":
+        return (obj.data.bevel_depth, obj.data.bevel_resolution,
+                tuple((s.use_cyclic_u, tuple(tuple(p.co) for p in s.points),
+                       tuple((tuple(p.co), tuple(p.handle_left), tuple(p.handle_right))
+                             for p in s.bezier_points)) for s in obj.data.splines))
     if obj.type == "LIGHT":
         return obj.data.energy, getattr(obj.data, "size", None), tuple(obj.data.color)
     if obj.type == "CAMERA":
@@ -216,14 +244,18 @@ def material_signature(mat):
     return mat.name, tuple(mat.diffuse_color), mat.roughness, mat.metallic, nodes
 
 
-def signature():
-    # Catch direct RNA edits even when Blender has not set the UI dirty flag.
-    return (bpy.context.scene.as_pointer(), bpy.context.scene.frame_current,
+def object_signature(o):
+    return (o.as_pointer(), tuple(o.location), tuple(o.rotation_euler), tuple(o.scale),
+            o.parent.name if o.parent else None, o.hide_render, o.hide_viewport, o.data.name if o.data else None,
+            tuple(slot.name for slot in o.material_slots),
+            tuple((m.name, getattr(m, "width", None), getattr(m, "segments", None),
+                   getattr(m, "thickness", None)) for m in o.modifiers), data_signature(o))
+
+
+def signature(names=None):
+    # A full scan at checkpoints, plus the active objects on every sample.
+    sc = bpy.context.scene
+    objects = sc.objects if names is None else (sc.objects.get(n) for n in names)
+    return (sc.as_pointer(), sc.frame_current, len(sc.objects),
             tuple(material_signature(m) for m in bpy.data.materials if m.users),
-            tuple((o.name, o.as_pointer(), tuple(o.location), tuple(o.rotation_euler), tuple(o.scale),
-                   o.hide_render, o.hide_viewport, o.data.name if o.data else None,
-                   tuple(slot.name for slot in o.material_slots),
-                   tuple((m.name, getattr(m, "width", None), getattr(m, "segments", None))
-                         for m in o.modifiers),
-                   data_signature(o))
-                  for o in bpy.context.scene.objects))
+            {o.name: object_signature(o) for o in objects if o is not None})

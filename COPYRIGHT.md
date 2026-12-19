@@ -10,6 +10,6 @@ The project's original code, bridge, examples and documentation are free softwar
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY, including the implied warranties of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full terms and [THIRD_PARTY.md](THIRD_PARTY.md) for third-party notices.
 
-[V0.2.0 对应源码 / Corresponding source](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.2.0/BlenderAIStudio-0.2.0-source.zip)
+[V0.3.0 对应源码 / Corresponding source](https://github.com/eveing-stack/blender-ai-studio/releases/download/v0.3.0/BlenderAIStudio-0.3.0-source.zip)
 
 [Project / 项目主页](https://github.com/eveing-stack/blender-ai-studio) · [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html)

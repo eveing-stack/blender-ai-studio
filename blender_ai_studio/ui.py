@@ -19,6 +19,9 @@ last_ui = None
 PHASE = dict(starting="正在启动", paused="已暂停", running="制作中", switching="正在交接",
              pausing="等待暂停", stopping="正在停止", done="已完成", stopped="已停止", error="需恢复")
 ACTIONS = {
+    "noise": "创建噪波纹理", "bump": "微调表面凹凸",
+    "group": "建立组件", "grid": "铺设曲面", "loft": "截面放样", "lathe": "旋转成形",
+    "tube": "沿线铺管", "mesh": "构建网格", "wall": "增加壁厚", "texture": "连接纹理",
     "box": "创建方体", "cylinder": "创建圆柱", "sphere": "创建球体", "torus": "创建圆环",
     "extrude": "挤出", "inset": "内插", "stretch": "拉伸", "bevel": "倒角",
     "move": "移动", "rotate": "旋转", "paint": "着色", "view": "取景", "focus": "局部跟随",
@@ -144,10 +147,16 @@ def display_op(layout, op):
         layout.label(translate=False, text=verb, icon="NODETREE")
         return
     value = f"{t:.0%}"
-    if kind == "extrude":
+    if "thickness" in op:
+        value = f"{op['thickness']*1000:.3f} mm"
+    elif "faces" in op:
+        value = f"{op['verts']:,} {tr('顶点')} · {op['faces']:,} {tr('面')}"
+    elif "points" in op:
+        value = f"{op['points']:,} {tr('控制点')}"
+    elif kind == "extrude":
         value = f"{op['face']}  {t * op['distance']:.3f} m"
     elif "width" in op:
-        value = f"{op['width']:.3f} m"
+        value = f"{op['width']*1000:.3f} mm"
     elif "power" in op:
         value = f"{op['power']:.0f} W"
     if "roughness" in op:
@@ -198,6 +207,8 @@ class BAS_PT_studio(bpy.types.Panel):
             layout.label(translate=False, text=f"{tr('观察副本')}  ·  {version}", icon="HIDE_OFF")
         layout.label(translate=False, text=f"{tr(where)}  ·  {tr(label)}", icon="ERROR" if s["error"] else "PLUGIN")
         layout.label(translate=False, text=tr(s["name"]), icon="FILE_BLEND")
+        if s.get("active_label") and role != "viewer":
+            layout.label(translate=False, text=tr(s["active_label"]), icon="FORWARD")
         if guard.active:
             protected = "已拦截编辑" if time.monotonic() < guard.blocked_until else "观看保护已开启"
             layout.label(translate=False, text=tr(protected), icon="LOCKED")
@@ -210,7 +221,11 @@ class BAS_PT_studio(bpy.types.Panel):
             display_op(layout, s["live"])
         elif n:
             layout.label(translate=False, text=tr(s["label"]))
-        layout.progress(translate=False, factor=n / total, type="BAR", text=f"{tr('已保存')}  {n} / {total}")
+        count = (s.get("live") or {}).get("objects", s["objects"])
+        saved = f"{tr('已保存')}  {n} / {total}"
+        if count is not None and role != "viewer":
+            saved += f"    ·    {count:,} {tr('对象')}"
+        layout.progress(translate=False, factor=n / total, type="BAR", text=saved)
         layout.separator()
         if role != "viewer":
             if s["error"]:
@@ -275,7 +290,7 @@ class BAS_PT_about(bpy.types.Panel):
 
     def draw(self, context):
         col = self.layout.column()
-        col.label(translate=False, text="Blender AI Studio  0.2.0")
+        col.label(translate=False, text="Blender AI Studio  0.3.0")
         col.label(translate=False, text="© 2026 EVEING")
         col.label(translate=False, text=tr("作者与维护者"))
         col.operator("wm.url_open", translate=False, text="@eveing-stack", icon="URL").url = "https://github.com/eveing-stack"

@@ -75,7 +75,7 @@ def verify():
     names = []
     checks = []
     with b.transaction() as s:
-        for i, step in enumerate(s["plan"]["steps"], 1):
+        for i, step in enumerate(b.load_plan(s)["steps"], 1):
             names += [o["name"] for o in step["ops"] if o["op"] in (*b.plan.SHAPES, "light", "camera")]
             path = b.snapshot(s, i)
             assert b.sha(path) == s["versions"][i-1]

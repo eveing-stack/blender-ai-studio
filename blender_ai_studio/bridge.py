@@ -109,7 +109,19 @@ def snapshot(s, step=None):
 
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def load_plan(s):
+    if "plan_sha" not in s:  # Existing v0.2 jobs store the entire plan inline.
+        return plan.validate(s["plan"])
+    path = folder(s) / "plan.json"
+    with path.open("rb") as stream:
+        data = stream.read(plan.MAX_BYTES + 1)
+    if len(data) > plan.MAX_BYTES or hashlib.sha256(data).hexdigest() != s["plan_sha"]:
+        raise ValueError("任务定义已改动，已脱离控制")
+    return plan.validate(json.loads(data))
 
 
 def status(wait=3):
@@ -138,6 +150,7 @@ def status(wait=3):
         info = dict(phase=phase, id=s["id"], name=s["plan"]["name"], step=n, total=len(steps),
                     label=steps[n-1]["label"] if n else "", objects=s["objects"],
                     latest=str(snapshot(s)) if n else "", error=s["error"], events=s["events"],
+                    active_label=steps[n]["label"] if n < len(steps) and p else "",
                     target=s["target"], paused=s["paused"], live=p.get("live") if p else None)
         for role in ROLES:
             proc = s[role]
@@ -200,6 +213,9 @@ def command(action, binary=None, *, task=None, mode="front", version=None, job=N
         raise ValueError("模式无效")
     if action == "new":
         plan.validate(task)
+        payload = json.dumps(task, separators=(",", ":"), ensure_ascii=False).encode()
+        plan.require(len(payload) <= plan.MAX_BYTES, "JSON 超过 128 MiB")
+        summary = dict(name=task["name"], steps=[dict(label=x["label"]) for x in task["steps"]])
     with transaction() as s:
         if job is not None and s.get("id") != job:
             raise ValueError("当前任务已变化")
@@ -207,12 +223,13 @@ def command(action, binary=None, *, task=None, mode="front", version=None, job=N
             if any(s.get(r) or live(r) for r in ROLES):
                 raise ValueError("请先停止制作并关闭观察")
             s.clear()
-            s.update(id=secrets.token_hex(8), plan=task, versions=[], objects=0,
+            s.update(id=secrets.token_hex(8), plan=summary, plan_sha=hashlib.sha256(payload).hexdigest(),
+                     versions=[], objects=0,
                      events=[], writer=None, viewer=None, error="", paused=False, target=mode)
             folder(s).mkdir(parents=True)
-            (folder(s) / "plan.json").write_text(json.dumps(task, ensure_ascii=False), "utf-8")
+            (folder(s) / "plan.json").write_bytes(payload)
             spawn(s, "writer", mode, binary)
-            return
+            return s["id"]
         if not s:
             raise ValueError("请先新建任务")
         p, v = s["writer"], s["viewer"]

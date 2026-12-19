@@ -29,11 +29,18 @@ def vector(value, low=-100, high=100):
 
 
 SHAPES = ("box", "cylinder", "sphere", "torus")
+FACES = ("+X", "-X", "+Y", "-Y", "+Z", "-Z")
+PBR = "roughness metallic specular transmission ior"
 FIELDS = {
     **{shape: ("at size color", "rot bevel" if shape == "box" else "rot") for shape in SHAPES},
-    "paint": ("color", ""), "move": ("at", "rot"),
-    "light": ("at target power width", ""), "camera": ("at target lens", ""),
-    "view": ("at target", ""),
+    "paint": ("color", ""), "move": ("at", "rot"), "rotate": ("rot", ""),
+    "stretch": ("size", "anchor"), "extrude": ("face distance", "taper"),
+    "inset": ("face factor", ""), "bevel": ("width", "segments"),
+    "material": ("finish color", PBR), "tune": ("", "color " + PBR),
+    "assign": ("source", ""),
+    "light": ("at target power width", "color"), "relight": ("at target power width", "color"),
+    "camera": ("at target lens", ""), "view": ("at target", ""),
+    "focus": ("", "direction distance"), "preview": ("mode", "strength"),
 }
 
 
@@ -44,6 +51,7 @@ def validate(plan):
     steps = plan["steps"]
     require(isinstance(steps, list) and 1 <= len(steps) <= 80, "需要 1 到 80 个步骤")
     known = {}
+    materials = set()
     for step in steps:
         require(isinstance(step, dict) and set(step) == {"label", "ops"}, "步骤字段不正确")
         label(step["label"])
@@ -55,16 +63,63 @@ def validate(plan):
             kind = op["op"]
             fields, optional = FIELDS[kind]
             keys = {"op", *fields.split()}
-            if kind != "view":
+            if kind not in ("view", "preview"):
                 keys.add("name")
                 name = op.get("name")
                 label(name)
-                if kind in ("paint", "move"):
+                if kind == "relight":
+                    require(known.get(name) == "light", "请先创建这盏灯")
+                elif kind not in (*SHAPES, "light", "camera"):
                     require(name in known and known[name] in SHAPES, "只能修改已有几何体")
                 else:
                     require(name not in known, "对象名称重复")
                     known[name] = kind
-            require(keys <= op.keys() <= keys.union(optional.split()), f"{kind} 字段不正确")
+            allowed = keys.union(optional.split())
+            if kind not in ("preview", "assign"):
+                allowed.add("duration")
+            require(keys <= op.keys() <= allowed, f"{kind} 字段不正确")
+            if "duration" in op:
+                number(op["duration"], .12, 15)
+            if kind == "preview":
+                require(op["mode"] in ("solid", "rendered"), "预览需为 solid 或 rendered")
+                number(op.get("strength", .45), 0, 3)
+            if kind == "focus":
+                direction = op.get("direction", [1, -3, 1])
+                vector(direction)
+                require(math.hypot(*direction) > .01, "取景方向不能为零")
+                number(op.get("distance", 1), .05, 200)
+            if kind == "material":
+                require(op["finish"] in ("plastic", "metal", "glass"), "只支持塑料、金属和玻璃")
+                materials.add(name)
+            if kind == "assign":
+                label(op["source"])
+                require(op["source"] in materials, "来源对象需要先建立节点材质")
+                materials.add(name)
+            if kind == "tune":
+                require(name in materials and op.keys() & set(optional.split()), "需有节点材质和调节参数")
+            if kind == "paint":
+                materials.discard(name)
+            for key in ("roughness", "metallic", "specular", "transmission"):
+                if key in op:
+                    number(op[key], 0, 1)
+            if "ior" in op:
+                number(op["ior"], 1, 3)
+            if "anchor" in op:
+                require(op["anchor"] in FACES, "固定端应为局部坐标轴的正面或负面")
+            if kind in ("extrude", "inset"):
+                require(known[name] in ("box", "cylinder"), "请在方体或圆柱的端面上操作")
+                require(op["face"] in FACES, "端面应为 ±X、±Y 或 ±Z")
+                if known[name] == "cylinder":
+                    require(op["face"] in ("+Z", "-Z"), "圆柱只能操作局部 ±Z 端面")
+            if kind == "inset":
+                number(op["factor"], .05, .98)
+            if kind == "extrude":
+                number(op["distance"], .001, 100)
+                number(op.get("taper", 1), .1, 3)
+            if kind == "bevel":
+                number(op["width"], .0001, 10)
+                segments = op.get("segments", 6)
+                require(type(segments) is int and 1 <= segments <= 12, "倒角段数应为 1 到 12")
             if "at" in op:
                 vector(op["at"])
             if "rot" in op:
@@ -79,7 +134,7 @@ def validate(plan):
                         "颜色应为六位十六进制")
             if "bevel" in op:
                 number(op["bevel"], 0, min(op["size"]) / 2)
-            if kind == "light":
+            if kind in ("light", "relight"):
                 number(op["power"], 0, 5000)
                 number(op["width"], .01, 50)
             if kind == "camera":

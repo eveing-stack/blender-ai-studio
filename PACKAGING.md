@@ -2,35 +2,40 @@
 
 © 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack) · [GPL-3.0-or-later](LICENSE)
 
-## Windows x64 · Blender 4.5 LTS
+## Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS
 
-在源码根目录打开 PowerShell。输入可执行文件的完整路径，使用 Blender 随附的 Python。打包过程不启动 Blender，不访问网络。
+在源码根目录打开 PowerShell。输入可信 Blender 程序的完整路径。使用 4.5 时，把下方 `$version` 改为 `'4.5'`。打包只使用 Python 标准库，不启动 Blender，不联网。
 
-Open PowerShell in the source root. Enter the path to a trusted Blender executable. The build uses its bundled Python and runs offline without starting Blender.
+Open PowerShell in the source root. Enter the full path to a trusted Blender executable. Change `$version` to `'4.5'` for Blender 4.5. The offline build uses only the Python standard library.
 
 ```powershell
-$blender = (Resolve-Path (Read-Host 'Full path to blender.exe without quotes')).Path
-$py = Join-Path (Split-Path $blender) '4.5\python\bin\python.exe'
+$blender = (Resolve-Path -LiteralPath (Read-Host 'Full path to blender.exe without quotes')).Path
+$version = '5.3'
+$py = Join-Path (Split-Path -Parent $blender) "$version\python\bin\python.exe"
 & $py -B -X utf8 package.py
+if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 Get-Content .\outputs\SHA256SUMS.txt
-Get-FileHash .\outputs\BlenderAIStudio-0.1.0.zip -Algorithm SHA256
+Get-FileHash .\outputs\BlenderAIStudio-0.2.0.zip -Algorithm SHA256
+Get-FileHash .\outputs\BlenderAIStudio-0.2.0-source.zip -Algorithm SHA256
 ```
 
-| 文件 / File | 用途 / Purpose |
+| 输出 / Output | 用途 / Purpose |
 |---|---|
-| `BlenderAIStudio-0.1.0.zip` | 传统插件，在 Blender 里从磁盘安装。Legacy add-on for Install from Disk. |
-| `BlenderAIStudio-0.1.0-source.zip` | 源码、示例、图文教程、文档、构建和测试脚本。Source, examples, guides, build and tests. |
-| `SHA256SUMS.txt` | 两个 ZIP 的 SHA-256。Checksums for both archives. |
+| `BlenderAIStudio-0.2.0.zip` | 从磁盘安装的传统插件 / Legacy add-on for Install from Disk |
+| `BlenderAIStudio-0.2.0-source.zip` | 源码、示例、教程、构建和测试 / Source, examples, guides, build and tests |
+| `SHA256SUMS.txt` | 两个压缩包的摘要 / Both archive digests |
 
-## 文件清单与发布检查
+## 内容和复核
 
-- [package.py](package.py) 中的 `PLUGIN` 列出 8 个 Python 文件和演示 JSON。`NOTICES` 将 GPL 正文、版权及第三方声明加入两个 ZIP。安装包根目录只有 `blender_ai_studio/`。
-- `SOURCE` 逐项列出源码包内容。教程截图只进入源码包。公开仓库的 `downloads/` 放置对应版本的安装包，源码包无需嵌套该 ZIP。
-- 构建使用固定条目时间，检查 ZIP 完整性、条目名和字节一致性。`--plugin-only` 只生成安装包。正式更新前请运行完整构建及[隔离测试](TESTING.md)，同步文档、摘要与下载链接。
-- GitHub 提供传统插件和对应源码。此包未提交到 Blender Extensions 平台。请保留 [COPYRIGHT.md](COPYRIGHT.md)、[LICENSE](LICENSE) 和 [THIRD_PARTY.md](THIRD_PARTY.md)。
+- [package.py](package.py) 的 `PLUGIN` 含 12 个 Python 文件、`camera.json`、`lamp.json`。`NOTICES` 提供许可全文、版权和第三方声明。安装包只有 `blender_ai_studio/` 这一个顶层目录，合计 17 个文件。
+- `SOURCE` 列明源码包中的文档、8 张截图、`studio.ps1`、2 个外部示例和测试文件。示例收音机由用户选择加载。构建不收录工作目录、本机存档、生产资料或打包产物。
+- 代码固定 ZIP 条目顺序与时间，检查 CRC、文件清单与内容。只生成安装包时可传 `--plugin-only`，这时不会刷新两份压缩包共用的摘要文件。
+- 复核时把源码包展开到空目录，进入 `blender-ai-studio`，使用相同版本的 Python 重建并比较两份摘要。请同时运行[隔离测试](TESTING.md)。不同 Python 或压缩库版本的压缩结果可能不同。
+- 该构建没有上传步骤。`downloads/` 的历史文件不参与构建。后续分发请保留 [GPL 正文](LICENSE)、[作者版权](COPYRIGHT.md)、[第三方声明](THIRD_PARTY.md) 和对应源码。此版本未提交 Blender Extensions。
 
-## Packaging checks
+## Archive review
 
-[package.py](package.py) uses explicit allowlists and fixed entry timestamps. The install archive has one package folder with eight Python files, the demo plan, the full GPL and both notices. Screenshots only go into the source archive. The repository also carries the installable ZIP in `downloads/`. The source ZIP omits this duplicate.
-
-The builder checks archive integrity, names and bytes. Use `--plugin-only` for a quick add-on build. Run a full build and the [isolated tests](TESTING.md) before updating downloads. Keep version references, checksums and notices in sync. This is a legacy add-on distributed through GitHub. It has not been submitted to the Blender Extensions platform.
+- [package.py](package.py) explicitly lists 12 Python files and the camera and lamp plans in `PLUGIN`. `NOTICES` adds the license, copyright and third-party notices. The installer has exactly 17 entries under `blender_ai_studio/`.
+- `SOURCE` includes the documentation, eight screenshots, `studio.ps1`, two external plans and tests. The radio is a separate project loaded by the user. Private work folders, local checkpoints and previous builds are excluded.
+- The builder sorts entries, fixes timestamps and verifies CRC, paths and bytes. `--plugin-only` skips the source ZIP and checksum list. For reproducibility, extract the source into a fresh folder, rebuild inside `blender-ai-studio` with the same Python and compare both digests. Compression libraries can vary. Run the [isolated tests](TESTING.md).
+- Packaging is local only. Historical files in `downloads/` are excluded. Retain the [license](LICENSE), [copyright](COPYRIGHT.md), [third-party notices](THIRD_PARTY.md) and corresponding source when distributing. This version has not been submitted to Blender Extensions.

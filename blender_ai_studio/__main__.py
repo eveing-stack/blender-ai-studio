@@ -17,6 +17,8 @@ def main():
                         help="absolute path to blender.exe (or BAS_BLENDER)")
     parser.add_argument("--job", help="only control this current job ID")
     sub = parser.add_subparsers(dest="action", required=True)
+    check = sub.add_parser("validate", help="check a plan without starting Blender")
+    check.add_argument("plan", type=Path)
     for action in ("new", "recover"):
         op = sub.add_parser(action)
         op.add_argument("--mode", choices=bridge.MODES, default="front")
@@ -27,7 +29,14 @@ def main():
     for action in ("front", "back", "watch", "refresh", "close", "pause", "resume", "stop", "status"):
         sub.add_parser(action)
     args = parser.parse_args()
+    if args.action == "validate":
+        task = plan.read(args.plan)
+        print(json.dumps(dict(valid=True, name=task["name"], steps=len(task["steps"]),
+                              operations=sum(len(step["ops"]) for step in task["steps"])),
+                         ensure_ascii=False))
+        return
     binary = args.blender or Path(sys.executable).parent.parent.parent.parent / "blender.exe"
+    bridge.ROOT = bridge.profile_root(bridge.binary_version(binary))
     if args.action != "status":
         task = plan.read(args.plan) if args.action == "new" else None
         bridge.command(args.action, binary, task=task, mode=getattr(args, "mode", "front"),

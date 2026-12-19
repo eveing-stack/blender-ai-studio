@@ -24,7 +24,7 @@ archive = Path(sys.argv[2]).resolve()
 env = b.isolated_env(test / "profile")
 env.update(BAS_BLENDER=exe, PYTHONUTF8="1")
 installed = Path(env["BLENDER_USER_SCRIPTS"]) / "addons"
-b.ROOT = Path(env["LOCALAPPDATA"]) / "EVEING" / "BlenderAIStudio"
+b.ROOT = b.profile_root(b.binary_version(exe), env["LOCALAPPDATA"])
 b.HERE = installed / "blender_ai_studio"
 flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
 records = []
@@ -32,6 +32,8 @@ records = []
 
 def blender(op, *extra):
     options = ["-p", "20", "20", "1120", "800"] if op == "uninstall" else ["-b", "--factory-startup"]
+    if op == "language":
+        options = ["-b"]
     with (test / f"{op}.log").open("wb") as out:
         subprocess.run([exe, *options, "--disable-autoexec", "--offline-mode", "-t", "1",
                         "--python-exit-code", "1", "-P", str(Path(__file__).with_name("addon.py").resolve()),
@@ -53,7 +55,7 @@ def cli(*args, bad=False):
     return json.loads(proc.stdout)
 
 
-def wait(label, check, seconds=45):
+def wait(label, check, seconds=120):
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         s = b.status()
@@ -74,7 +76,7 @@ def verify():
     checks = []
     with b.transaction() as s:
         for i, step in enumerate(s["plan"]["steps"], 1):
-            names += [o["name"] for o in step["ops"] if o["op"] not in ("view", "paint", "move")]
+            names += [o["name"] for o in step["ops"] if o["op"] in (*b.plan.SHAPES, "light", "camera")]
             path = b.snapshot(s, i)
             assert b.sha(path) == s["versions"][i-1]
             checks.append((str(path), sorted(names), s["id"]))
@@ -88,6 +90,8 @@ def relay():
     task["interval"] = .95
     path = test / "demo.json"
     path.write_text(json.dumps(task), "utf-8")
+    assert cli("validate", str(path))["steps"] == 15
+    assert cli("status")["phase"] == "idle"
     cli("new", str(path))
     front = wait("front", lambda s: s["step"] >= 2)
     assert front["writer"]["mode"] == "front"
@@ -110,8 +114,12 @@ def relay():
     assert cli("status")["writer"]["pid"] == switched["writer"]["pid"]
     cli("resume")
     wait("continued", lambda s: s["step"] > paused["step"])
+    # First GPU initialization on a fresh Steam profile may outlast the entire demo.
+    cli("pause")
+    wait("before-watch", lambda s: s["phase"] == "paused")
     cli("watch")
     first = wait("observer", lambda s: s["viewer"] and s["viewer"]["ready"])
+    cli("resume")
     wait("advanced", lambda s: s["step"] > first["step"])
     cli("refresh")
     latest = wait("refreshed", lambda s: s["viewer"]["step"] > first["viewer"]["step"])
@@ -175,6 +183,8 @@ try:
         for name in z.namelist():
             assert (installed / name).read_bytes() == z.read(name)
     print("PASS installed bytes")
+    blender("language")
+    blender("geometry")
     relay()
     interrupt()
     custom = b.plan.read(Path("examples/desk.json"))

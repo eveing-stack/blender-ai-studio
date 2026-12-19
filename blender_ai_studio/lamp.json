@@ -1,0 +1,57 @@
+{
+  "name": "弧光台灯",
+  "interval": 0.45,
+  "steps": [
+    {"label":"拉开底座轮廓","ops":[
+      {"op":"view","at":[3.5,-7.5,4.1],"target":[0,0,1.85]},
+      {"op":"cylinder","name":"底座与灯柱","at":[0,0,0.08],"size":[0.72,0.72,0.16],"color":"164D50","duration":1.05},
+      {"op":"stretch","name":"底座与灯柱","size":[2.25,2.25,0.19],"anchor":"-Z","duration":1.75}
+    ]},
+    {"label":"挤出斜肩","ops":[
+      {"op":"extrude","name":"底座与灯柱","face":"+Z","distance":0.28,"taper":0.74,"duration":1.65},
+      {"op":"bevel","name":"底座与灯柱","width":0.065,"segments":6,"duration":1.25}
+    ]},
+    {"label":"内插灯柱根部","ops":[
+      {"op":"inset","name":"底座与灯柱","face":"+Z","factor":0.25,"duration":1.65},
+      {"op":"extrude","name":"底座与灯柱","face":"+Z","distance":0.2,"taper":0.72,"duration":1}
+    ]},
+    {"label":"从同一端面向上挤出","ops":[
+      {"op":"extrude","name":"底座与灯柱","face":"+Z","distance":2.03,"taper":0.85,"duration":3}
+    ]},
+    {"label":"加黄铜饰圈","ops":[
+      {"op":"cylinder","name":"脚线","size":[2.27,2.27,0.075],"at":[0,0,0.085],"color":"EDB464"},
+      {"op":"bevel","name":"脚线","width":0.022},
+      {"op":"cylinder","name":"套筒","size":[0.35,0.35,0.16],"at":[0,0,0.76],"color":"EDB464"},
+      {"op":"bevel","name":"套筒","width":0.035}
+    ]},
+    {"label":"安装暖白灯泡","ops":[
+      {"op":"cylinder","name":"灯头","size":[0.45,0.45,0.32],"at":[0,0,2.4],"color":"EDB464"},
+      {"op":"bevel","name":"灯头","width":0.045},
+      {"op":"sphere","name":"乳白灯泡","size":[1.02,1.02,0.88],"at":[0,0,2.82],"color":"FFE7B4","duration":1.1}
+    ]},
+    {"label":"铺开灯罩下缘","ops":[
+      {"op":"cylinder","name":"灯罩内衬","size":[3.32,3.32,0.09],"at":[0,0,2.795],"color":"FFDB95"},
+      {"op":"cylinder","name":"弧形灯罩","size":[1.1,1.1,0.16],"at":[0,0,2.91],"color":"247D75"},
+      {"op":"stretch","name":"弧形灯罩","size":[3.48,3.48,0.16],"anchor":"-Z","duration":1.4}
+    ]},
+    {"label":"逐圈收拢弧面","ops":[
+      {"op":"extrude","name":"弧形灯罩","face":"+Z","distance":0.33,"taper":0.95,"duration":1.35},
+      {"op":"extrude","name":"弧形灯罩","face":"+Z","distance":0.32,"taper":0.86,"duration":1.25},
+      {"op":"extrude","name":"弧形灯罩","face":"+Z","distance":0.26,"taper":0.73,"duration":1.1},
+      {"op":"extrude","name":"弧形灯罩","face":"+Z","distance":0.14,"taper":0.6,"duration":1},
+      {"op":"bevel","name":"弧形灯罩","width":0.07,"duration":1.25}
+    ]},
+    {"label":"安装旋钮和拉绳","ops":[
+      {"op":"cylinder","name":"旋钮","size":[0.38,0.38,0.14],"at":[0,0,4.09],"color":"EDB464"},
+      {"op":"bevel","name":"旋钮","width":0.05},
+      {"op":"cylinder","name":"拉绳","size":[0.025,0.025,0.1],"at":[0.93,-0.52,2.74],"color":"FAD58E"},
+      {"op":"extrude","name":"拉绳","face":"-Z","distance":1.05,"duration":1.65},
+      {"op":"sphere","name":"拉珠","size":[0.19,0.19,0.22],"at":[0.93,-0.52,1.56],"color":"F58856"}
+    ]},
+    {"label":"布光与取景","ops":[
+      {"op":"light","name":"柔光","at":[-3,-4,6.5],"target":[0,0,2],"power":720,"width":4},
+      {"op":"light","name":"轮廓光","at":[2,3,5],"target":[0,0,2.8],"power":500,"width":3},
+      {"op":"camera","name":"成品相机","at":[4.8,-11.2,5.2],"target":[0,0,2.1],"lens":52}
+    ]}
+  ]
+}

@@ -14,7 +14,21 @@ from contextlib import contextmanager
 
 from . import plan
 
-ROOT = Path(os.environ["LOCALAPPDATA"]) / "EVEING" / "BlenderAIStudio"
+def profile_root(version, base=None):
+    # V0.1 used one shared directory, including possible newer .blend files.
+    root = Path(base or os.environ["LOCALAPPDATA"]) / "EVEING" / "BlenderAIStudio"
+    return root / version
+
+
+def binary_version(binary):
+    candidates = [p.name for p in Path(binary).parent.glob("[0-9]*.[0-9]*")
+                  if (p / "python" / "bin" / "python.exe").is_file()]
+    if len(candidates) != 1:
+        raise ValueError("无法确定 Blender 版本，请指定含单一版本资源目录的 blender.exe")
+    return candidates[0]
+
+
+ROOT = profile_root("4.5")
 HERE = Path(__file__).resolve().parent
 ROLES = ("writer", "viewer")
 MODES = ("front", "back")
@@ -124,12 +138,13 @@ def status(wait=3):
         info = dict(phase=phase, id=s["id"], name=s["plan"]["name"], step=n, total=len(steps),
                     label=steps[n-1]["label"] if n else "", objects=s["objects"],
                     latest=str(snapshot(s)) if n else "", error=s["error"], events=s["events"],
-                    target=s["target"], paused=s["paused"])
+                    target=s["target"], paused=s["paused"], live=p.get("live") if p else None)
         for role in ROLES:
             proc = s[role]
             info[role] = None
             if proc:
                 info[role] = {k: proc[k] for k in ("mode", "pid", "ready", "step", "stop")}
+                info[role]["protected"] = proc.get("protected", False)
                 info[role]["responsive"] = proc["ready"] and time.time() - proc["beat"] < 6
         return info
 
@@ -147,6 +162,10 @@ def isolated_env(base):
     return env
 
 
+def preview_threads():
+    return 2 if (os.cpu_count() or 1) >= 16 else 1
+
+
 def spawn(s, role, mode, binary):
     exe = Path(binary or "")
     if exe.name.lower() != "blender.exe" or not exe.is_absolute() or not exe.is_file():
@@ -160,7 +179,8 @@ def spawn(s, role, mode, binary):
     args = [str(exe)]
     if mode == "back":
         args.append("--background")
-    args += ["--factory-startup", "--disable-autoexec", "--offline-mode", "-t", "1",
+    threads = 1 if mode == "back" else preview_threads()
+    args += ["--factory-startup", "--disable-autoexec", "--offline-mode", "-t", str(threads),
              "--python-exit-code", "1", "--python", str(HERE / "boot.py")]
     with (base / "blender.log").open("wb") as out:
         proc = subprocess.Popen(args, cwd=base, env=env, creationflags=flags,

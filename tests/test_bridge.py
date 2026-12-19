@@ -35,6 +35,26 @@ class Tests(unittest.TestCase):
                 plan.validate(task)
         self.assertFalse((b.ROOT / "state.json").exists())
 
+    def test_live_geometry(self):
+        body = dict(op="box", name="Body", size=[1, 1, 1], at=[0, 0, 0], color="ABCDEF")
+        ops = [body,
+               dict(op="stretch", name="Body", size=[2, 1, .5], anchor="-Z"),
+               dict(op="inset", name="Body", face="+Z", factor=.5),
+               dict(op="extrude", name="Body", face="+Z", distance=1, taper=.8, duration=1.5),
+               dict(op="bevel", name="Body", width=.05, segments=5)]
+        task = dict(name="Live", interval=.5, steps=[dict(label="Test", ops=ops)])
+        plan.validate(task)
+        for index, props in [(1, dict(anchor="X")), (2, dict(factor=1)),
+                             (3, dict(distance=-1)), (3, dict(taper=0)),
+                             (3, dict(face="all")), (3, dict(duration=float("inf"))),
+                             (3, dict(name="lost")), (4, dict(segments=True)),
+                             (4, dict(segments=13)), (4, dict(width=0)),
+                             (0, dict(op="sphere")), (0, dict(duration=.01))]:
+            changed = copy.deepcopy(task)
+            changed["steps"][0]["ops"][index].update(props)
+            with self.subTest(index=index, props=props), self.assertRaises(ValueError):
+                plan.validate(changed)
+
     def test_limits(self):
         for value in (True, -1, 0, 61, float("inf")):
             with self.assertRaises(ValueError):
@@ -47,6 +67,27 @@ class Tests(unittest.TestCase):
         large.write_bytes(b"x" * 262145)
         with self.assertRaises(ValueError):
             plan.read(large)
+
+    def test_studio_workflow(self):
+        ops = [dict(op="box", name="A", at=[0, 0, 0], size=[2, 1, 1], color="EEEEEE"),
+               dict(op="rotate", name="A", rot=[0, 0, 30]),
+               dict(op="focus", name="A", direction=[2, -5, 1]),
+               dict(op="preview", mode="rendered", strength=.4),
+               dict(op="material", name="A", finish="metal", color="EAB479", roughness=.25),
+               dict(op="tune", name="A", specular=.7, transmission=.1),
+               dict(op="light", name="B", at=[3, 2, 4], target=[0, 0, 0], power=140, width=1),
+               dict(op="relight", name="B", at=[1, 3, 2], target=[0, 0, 1], power=100, width=2)]
+        task = dict(name="Project", interval=.3, steps=[dict(label="Test", ops=ops)])
+        plan.validate(task)
+        for index, props in [(1, dict(name="Z")), (2, dict(direction=[0, 0, 0])),
+                             (3, dict(mode="gpu")), (3, dict(strength=-1)),
+                             (4, dict(finish="script")), (4, dict(ior=.9)),
+                             (4, dict(roughness=True)), (5, dict(transmission=2)),
+                             (5, dict(node="untrusted")), (7, dict(name="A")), (7, dict(power=-5))]:
+            changed = copy.deepcopy(task)
+            changed["steps"][0]["ops"][index].update(props)
+            with self.subTest(index=index, props=props), self.assertRaises(ValueError):
+                plan.validate(changed)
 
     def test_lock_and_ownership(self):
         with b.transaction() as s:
@@ -63,6 +104,17 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 b.command("new", task=self.demo)
         self.assertFalse(b.live("writer"))
+
+    def test_profiles(self):
+        legacy = b.ROOT / "EVEING" / "BlenderAIStudio"
+        self.assertEqual(b.profile_root("5.3", b.ROOT), legacy / "5.3")
+        self.assertEqual(b.profile_root("4.5", b.ROOT), legacy / "4.5")
+        for version in ("4.5", "5.3"):
+            binary = b.ROOT / version / "blender.exe"
+            python = binary.parent / version / "python/bin/python.exe"
+            python.parent.mkdir(parents=True)
+            python.touch()
+            self.assertEqual(b.binary_version(binary), version)
 
     def test_rollback(self):
         with self.assertRaises(ValueError):

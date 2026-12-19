@@ -1,55 +1,83 @@
-# 验收记录 / Verification
+# V0.2.0 验收记录 / Verification
 
-Windows x64 · Blender 4.5.3 LTS · bundled Python 3.11.11 · 0.1.0
+Windows x64 · 2026-12-19 · © 2026 EVEING
 
-安装包 SHA-256 / Add-on digest
+| Blender | 自带 Python / Bundled Python | 单元测试 / Unit | 实际项目 / Project | 保护与交接 / Protection | 安装与恢复 / Acceptance | 界面与冲突 / GUI |
+|---|---|---|---|---|---|---|
+| Steam 5.3.1 | 3.13.13 | 10/10 | PASS · 27/27 | PASS | PASS | PASS |
+| 4.5.3 LTS | 3.11.11 | 10/10 | PASS · 27/27 | PASS | PASS | PASS |
 
-`26e5f939bc0dbd605236952ae911c1383b267673d3a857976b9e016a78ec947e`
+安装包 SHA-256 / Install ZIP SHA-256
+
+`d323b1e3e3632209dae6f9c43a4c082899ddb2dd346325167a1fe25c1439eaf2`
 
 ## 复现 / Reproduce
 
-在源码根目录运行。需要可创建独立桌面的交互式 Windows 会话和可用的图形驱动。请在短路径、本机可写目录中使用可信的 Blender。验收会在 work 下保留独立测试配置、存档、日志和截图，不需要安装到当前用户。测试运行器不会切换到测试桌面。
+在短路径且可写的源码根目录运行。需要支持独立桌面和图形驱动的 Windows 交互会话。使用可信的 Blender。测试按顺序执行，临时用户配置、日志、存档和截图保留在 `work/` 的随机子目录，无需在日用配置安装插件。4.5 测试把 `$version` 改为 `'4.5'`。
 
-Use an interactive x64 Windows session with desktop creation rights and a graphics driver. Run from a short, writable source root with a trusted Blender executable. Test profiles, checkpoints, logs and screenshots stay under work. The test desktop is never activated.
+Run from a short, writable source path in an interactive Windows session with desktop creation rights and a graphics driver. Choose a trusted Blender executable. Tests run sequentially in fresh folders under `work/` with their own profiles and logs. Change `$version` to `'4.5'` for the LTS run.
 
 ```powershell
-$blender = (Resolve-Path (Read-Host 'Full path to blender.exe without quotes')).Path
-$py = Join-Path (Split-Path $blender) '4.5\python\bin\python.exe'
+$blender = (Resolve-Path -LiteralPath (Read-Host 'Full path to blender.exe without quotes')).Path
+$version = '5.3'
+$py = Join-Path (Split-Path -Parent $blender) "$version\python\bin\python.exe"
+$zip = 'outputs/BlenderAIStudio-0.2.0.zip'
 & $py -B -X utf8 -m unittest discover -s tests -v
+if ($LASTEXITCODE) { throw 'Unit tests failed' }
 & $py -B -X utf8 package.py
-& $py -B -X utf8 tests/desktop.py tests/accept.py $blender outputs/BlenderAIStudio-0.1.0.zip
+if ($LASTEXITCODE) { throw 'Build failed' }
+& $py -B -X utf8 tests/desktop.py tests/project.py $blender $zip examples/studio-radio.json
+if ($LASTEXITCODE) { throw 'Project failed' }
+& $py -B -X utf8 tests/desktop.py tests/protection.py $blender $zip
+if ($LASTEXITCODE) { throw 'Protection failed' }
+& $py -B -X utf8 tests/desktop.py tests/accept.py $blender $zip
+if ($LASTEXITCODE) { throw 'Acceptance failed' }
 & $py -B -X utf8 tests/desktop.py tests/gui.py $blender
-Get-ChildItem work -Filter result.log -Recurse | ForEach-Object { Get-Content -Encoding UTF8 $_.FullName }
+if ($LASTEXITCODE) { throw 'GUI failed' }
+Get-ChildItem -Path work -Filter result.log -Recurse |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 4 |
+    ForEach-Object { Get-Content -Encoding UTF8 $_.FullName -Tail 1 }
 ```
 
-测试由 `desktop.py` 启动。不要单独执行内部辅助脚本。每次运行使用新目录。检查命令退出码 0、集成验收末尾的 `PASS all` 和界面验收末尾的 `PASS`。等待时间和观察时恰好完成的步数会随硬件而变。集成测试使用缩短的任务间隔，未跳步。截图测试额外载入仅在测试目录中的 Blender 脚本，用于转动视角、调用操作符、修改测试物体及截图。生产插件没有测试命令。
+使用 `tests/desktop.py` 启动集成测试。它建立从不激活的私有桌面。测试的 Windows Job Object 仅管理这次测试进程及其后代。请勿单独执行内部脚本。所有命令应返回 0。四个结果文件分别以 `PASS project`、`PASS protection and handoff`、`PASS all`、`PASS` 结束。项目测试可在行尾附加 `--capture` 来提高截图频率，需留出数 GB 空间。此开关只用于测试。
 
-Use the desktop runner, never run helper scripts separately. Expect zero exit codes, `PASS all` for acceptance and `PASS` for the UI run. The tests shorten the delay between steps. Exact observation steps may vary by machine. Only the separate UI run loads an extra test script for rotation, operator invocation, editing and screenshots. No test commands ship in the add-on.
+Use `tests/desktop.py` to create a private desktop that is never activated. The Windows Job Object scopes cleanup to the test process and its descendants. Do not run the helper scripts directly. Expect exit code zero and the four markers listed above. Append `--capture` to the project test for dense window captures. Allow several GB of disk space. No capture or input injection tools ship in the installer.
 
-## 真实 Blender 结果 / Observed results
+## 核对结果 / Observations
 
-| 检查 / Check | 结果 / Result |
-|---|---|
-| 全新安装 / Clean install | PASS · 实际安装 ZIP、启用、注册面板和计时器，逐一比对安装文件字节。Saved isolated preferences and verified installed files. |
-| 前台 → 后台 / Foreground to background | PASS · 第 2 步暂停，3 个对象交接到不同进程，保持暂停。Paused state and object count persisted. |
-| 观察 / Observer | PASS · 观察第 6 步时后台进到第 8 步，刷新到 8，关闭后原后台实例继续到 9。Independent copy and same writer PID. |
-| 后台 → 前台 / Return | PASS · 第 9 步、23 个对象、同一存档回到前台，继续至第 15 步、51 个对象。Same checkpoint, then completion. |
-| 重开 / Reopen | PASS · 另启 Blender 逐个打开 15 份存档，逐步比对 SHA-256、对象名全集、任务号和步骤。Final lens 55 mm, three lights, teal body material. |
-| 防重复 / Ownership | PASS · 拒绝并行新建、活跃时恢复和过期任务号。同模式重发未产生新制作进程。Peer PID and second lock rejected. |
-| 中断 / Interruption | PASS · 只使用测试脚本持有的子进程句柄，在第 2 步暂停后模拟进程丢失，明确恢复后到第 5 步、12 个对象。Original step 2 retained. |
-| 损坏和回退 / Integrity | PASS · 测试副本第 5 版损坏时阻止载入，回到第 4 版再完成第 5 步，摘要验证通过。Tamper rejected, earlier checkpoint replayed. |
-| 自定义任务 / Custom plan | PASS · 小桌 5 步、6 个对象，重开核对花器 X 为 0.88、材质为 BAS_438785。Move and paint persisted. |
-| GUI | PASS · 制作窗口 1430×930，观察窗口 1260×850。转动视图，调用面板暂停及继续操作，观察版 8 更新到 15。Real Blender window captures. |
-| 手动冲突 / Edit conflict | PASS · 另一次制作第 2 步直接移动机身 X 到 2，窗口保留编辑，停止写入，已提交版本摘要不变。Detached without overwriting. |
-| 卸载 / Uninstall | PASS · 另一实例读取已保存的隔离偏好，停用并移除，确认面板、计时器和安装目录已移除。Preferences saved. |
-| 离线单元测试 / Unit tests | PASS · 7 组，覆盖指令和数值限制、路径、锁、令牌、失联、事务和打包清单。 |
+1. **安装与语言**。在全新配置中调用 Blender 原生安装、启用、保存偏好、重开、禁用及移除，核对安装文件、面板注册与计时器注销。分别验证简体中文和英文自动跟随、手动覆盖、重启记忆、恢复自动，以及制作与观察同步。测试切换插件选项时断言 Blender 的语言保持不变。
+2. **几何与控制权**。检查六个局部方向的锚定拉伸、内插、挤出、倒角求值后网格、正体积、流形、圆柱封口、球体和圆环逐圈生成。拒绝重复新建、错误任务编号、已有制作端时强行恢复、错误身份和第二把写锁。
+3. **接续与恢复**。海盐相机前台暂停后交给后台，打开观察，继续并刷新，关闭观察后仍可前进。暂停后切回前台完成 15 步。逐个重开存档，检查编号、任务归属及对象集合，最后为 51 个对象。在自己的测试子进程上模拟中断，显式恢复。故意损坏测试副本时出现预期的版本校验错误，回退到完整版本继续成功。基础桌面示例 5 步、6 对象。
+4. **观看保护**。受管窗口默认开启，程序改变视图旋转、位置与距离，自动跟随暂停，制作继续，恢复跟随有效。挤出中暂停后前台 → 后台 → 前台，比较 16 个顶点坐标、边面数量、灯光、相机和基础色。交接前后通过 Blender 自带事件接口发出 G、R、S、Delete、X、Tab 和 H，状态及场景签名保持不变。制作和观察可各自接管独立文件，解锁前校验两份文件相同。直接写入对象位置的冲突测试保留改动，原快照摘要不变。
+5. **外部项目**。用安装包的 CLI 读取 [Cove R1](examples/studio-radio.json)。27 步、158 条计划操作，最终 48 个网格、3 盏面光、1 台相机。Steam 采集 2,691 条状态样本，4.5 采集 2,770 条。动作进度含多个中间值，节点连线经历 1、2、3 条，金属度和透射均观察到 0 和 1 之间的值。两版 Blender 分别重开各自的最终副本，确认 5 套节点材质、全部基础网格封闭、主补轮廓光分别为 790、390、840 W，相机焦距 56 mm。
 
-## 发现与边界 / Findings and limits
+另用两套已安装的插件在隔离目录抽取收音机的第 1、2、16、24、27 步做交接复核。将材质调节和调光动作各设为 4 秒，在约三分之一处暂停，各自经历前台 → 后台 → 前台。比较前后颜色、粗糙度、高光、灯光位置、方向、功率和宽度，完全一致。在两个版本的 1430 × 930 受管测试窗口中，额外使用 Blender 内部鼠标事件模拟中键旋转、Shift 加中键平移、滚轮缩放及点击恢复跟随和暂停。手动调整期间制作进度继续，点击物体可见性及拖动变换值时数据未变。上述本机复核独立于上方四项可重复测试。
 
-早期开发中处理了后台保存后脏标记误报、重开工程后窗口上下文暂时为空时展开侧栏导致测试实例崩溃、原生图标不兼容、侧栏遮挡模型以及无界面卸载缺少区域上下文。上述表格记录修正后的运行结果。首次桌面探测未进入新桌面，检测失败后退出。正式测试改用原生独立桌面，并校验桌面身份。
+Both versions passed fresh ZIP install, enable, preference reload, language overrides and reset, removal, six-axis geometry tests, writer ownership, interruption and rollback. The camera run reopened all 15 saves and checked object sets. The 51-object result survived a foreground to background to foreground handoff. The intentionally damaged test file was rejected. The independent desk plan produced six objects in five steps.
 
-未测试其他操作系统、Blender 其他版本、全部 DPI 和主题、超大项目、所有第三方编辑、断电或磁盘耗尽。界面以操作符和截图核验，未模拟鼠标点击、完整手动交互或实际用户工作负载。未接管其他 Blender、进行 GPU 渲染压力测试、调用外部 AI、上架或发布。Windows 进程优先级与线程参数不保证 GPU 占用上限。
+Protection was exercised using Blender's simulated input events, direct viewport changes and panel operators. Sixteen mid-extrusion vertex positions matched across the handoff. Separate editable and backup files matched before unlocking. Direct object edits triggered conflict handling and left the saved checkpoint intact.
 
-Earlier runs exposed a background dirty-flag false positive, a test crash from changing the sidebar before window context returned, an unavailable icon, framing overlap and missing uninstall context. The table reports corrected runs. The initial desktop probe exited on a desktop identity mismatch. The final runner checks its private Windows desktop.
+An additional isolated run of the installed modules paused a five-step excerpt during material tuning and light adjustment. Color, roughness, specular level and light parameters matched across both transfers. This local check was separate from the four reproducible test runs above.
 
-Other platforms, Blender versions, all themes and DPI scales, large projects, every third-party edit, power loss and full disks remain untested. UI checks used Blender operators and screenshots, without physical mouse interaction. No production workload, GPU stress test, remote AI, platform submission or publication was involved.
+The external radio plan ran through the packaged CLI on both versions. Intermediate values were observed for geometry, node links, metallic weight and transmission. In both versions, a local mouse simulation tested orbit, pan, zoom, follow, pause and blocked edits. Each version reopened its own final file with 48 closed base meshes, five linked PBR materials, three area lights and a 56 mm camera.
+
+## 实时画质 / Live preview
+
+同一外部项目，Steam 5.3.1，1600 × 1000 窗口。取两次运行的真实视口截图，未做后期降噪。以下读数描述左侧平坦背景的局部亮度起伏。单位为 0–255 亮度标度，越低越平滑。
+
+| 位置 / Stage | 优化前 / Before | V0.2.0 | 对齐条件 / Alignment |
+|---|---:|---:|---|
+| [黄铜材质 / Metal](docs/images/project.png) | 24.16 | 0.52 | 40.1% 和 39.3% 动作进度 |
+| [补光 / Fill](docs/images/lighting.png) | 4.52 | 0.54 | 41.4% 和 38.0% 动作进度 |
+| 成品 / Final | 4.53 | 0.53 | 两次均停留 3.04 秒 |
+
+取 x=128…255、y=310…405 的背景。新版补光和成品在节点区收起后整体下移 142 像素，取 y=452…547。令 Y=0.2126R+0.7152G+0.0722B，计算 Y(x)−[Y(x−6)+Y(x+6)]/2 的均方根。两次使用相同取景目标，预览策略及环境光有改动。不能外推为整张画面的降噪比例。[成品示意图](docs/images/final.png) 是继续停留约 18 秒后的真实视口。
+
+The figures are local background luminance residuals in actual Steam viewport captures, using the horizontal six-pixel offsets above. Both the preview policy and the studio environment changed. These local readings cannot establish a whole-image noise reduction rate. The linked final screenshot is a separate 18-second hold.
+
+## 范围 / Limits
+
+- 仅覆盖本机 Windows x64 两个指定版本。未验证其他系统、显卡驱动、所有输入设备、物理鼠标连续手感或全部第三方插件。模拟按键和程序修改视角不等于真实人员的逐项操作。
+- 预览使用 Cycles 与 CPU 降噪，动态时会偏软。静止后的清晰时间受硬件和负载影响。画面显示仍需图形资源。未对生产渲染做占用率、吞吐或零影响测试。
+- 正常交接可重建未完成操作。崩溃、接管及主动停止只保证恢复完整步骤。测试没有打开或迁移任何外部渲染、私人项目或任意脚本。
+- Results cover these two Windows installations. Other platforms, devices, add-ons and physical interaction are unverified. CPU viewport sampling still needs a graphics display. Timing varies with load. Production rendering performance was never benchmarked. Crash recovery covers committed steps, and existing scripts or renders cannot be adopted in place.

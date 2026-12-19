@@ -1,88 +1,106 @@
-# Use Codex with Blender AI Studio
+# Watch a Blender project take shape
 
-[Home](../README.en.md) · [中文教程](tutorial.md) · [Download the add-on](https://github.com/0399199-stack/blender-ai-studio/raw/refs/heads/main/downloads/BlenderAIStudio-0.1.0.zip)
+[Home](../README.en.md) · [中文图文教程](tutorial.md) · [Plan reference](../README.en.md#plan-reference) · [Tests](../TESTING.md)
 
-Try the built-in camera first. Watch it take shape, leave it working in the background, then open a separate copy to check progress. No API key is needed for this exercise. The add-on uses Chinese labels, shown below alongside their English meanings.
+## 1. Find the sidebar
 
-## 1. Open the panel
+If the add-on is enabled, start a **fresh instance** of Steam Blender 5.3. Move the pointer over the 3D Viewport, press **N** and select **AI Studio**. Existing instances keep their loaded Python code. Leave any ongoing render alone.
 
-Already installed? Start at step 3. Use Blender 4.5 LTS for Windows x64. Testing used Blender 4.5.3.
+For first-time installation, choose **Edit → Preferences → Add-ons → menu → Install from Disk**. Select `BlenderAIStudio-0.2.0.zip`, enable **Blender AI Studio** and save preferences. Repeat in Blender 4.5 if needed. The source ZIP is for development.
 
-1. Download **BlenderAIStudio-0.1.0.zip** and leave it zipped. GitHub's **Code → Download ZIP** contains the entire repository and cannot be installed directly.
-2. Open **Edit → Preferences → Add-ons → top-right dropdown → Install from Disk**. Choose the add-on ZIP. Search for **Blender AI Studio** and enable the checkbox. Save Preferences if auto-save is off.
-3. Open a fresh Blender 4.5 window. Move the pointer over the **3D Viewport**, press **N** to open the sidebar if needed and select the vertical **AI Studio** tab.
-4. If the panel says **本机暂无任务** (no current task), click **制作海盐相机** (build camera). If an unfinished task is shown, decide whether to continue that task first. A new task replaces the active index.
+![English panel with Blender itself using Simplified Chinese](images/english.png)
 
-![AI Studio tab with the camera demo and JSON import buttons in a clean Blender window](images/start.png)
+The language menu starts at **Follow Blender**. Choose **简体中文** or **English** to override it. The panel switches immediately. The writer and viewer for this Blender version follow on their next refresh. The choice persists across restarts. Return to **Follow Blender** to track the controller's UI language. A CLI-only launch uses the most recently recorded controller language, falling back to the instance language. Custom project names, object names and step labels retain the text in the plan.
 
-## 2. Try the three modes
+## 2. Try the live workflow
 
-Keep the first window open as the controller. A separate foreground window builds the camera. The default cube in the original window stays in place.
+Click **Try live modeling (demo)** to build the Sea Salt camera in a separate window. It has 15 saved steps. The host scene stays in its own window.
 
-| Goal | Action | What to expect |
-|---|---|---|
-| Watch | Orbit with the middle mouse button or zoom with the wheel in the new window | Progress advances on saves. A scripted view step may reframe the model |
-| Pause | Click **暂停制作** early in the demo | Wait for **已暂停** and note the saved step |
-| Free the desktop | Click **切换到后台** and go back to the controller | The managed window closes. The panel shows **后台** and stays paused |
-| Continue | Click **继续制作** | The saved step advances. You can also switch modes without pausing first |
-| Inspect | Click **打开观察副本** after at least one checkpoint | You can orbit and zoom in a separate copy |
-| Catch up | Click **刷新观察副本** | The displayed version advances to the newest complete snapshot available at refresh time |
-| Return | Click **关闭观察**, then **切换到前台** in the controller | A new window continues the unfinished job from its checkpoint |
+- Watch the camera body stretch. An orange outline marks the moving face during extrusion. Watch the bevel modifier widen, followed by the details on the lens, grip and controls.
+- The live readout tracks the current object and action. **Saved** advances only when a complete step has been written and verified. Zero saves during the first operation is expected.
+- Orbit with the middle mouse button, pan with Shift and middle mouse, and zoom with the wheel. Manual navigation pauses automatic framing while construction continues. Use **Resume following** to return to the current shot.
+- Click **Pause** during an extrusion and orbit to inspect the intermediate mesh. **Resume** continues from that position. The background process checks pause requests between complete steps.
 
-![Camera paused at step 8 with controls for resume, background mode and inspection](images/writer_paused.png)
+![Paused writer after changing the viewing angle](images/writer_paused.png)
 
-The demo has 15 steps and a two-second delay after each save. If it finishes before you switch, open the observer to see the result. To try again, close the observer and the completed writer, then start the demo from the controller.
+## 3. Ask Codex to control this project
 
-**观察副本 · 版本** is the copy you are looking at. **已保存** counts committed steps in the actual task. If the copy shows version 6 and progress reads 8/15, two more steps are ready. Refresh the copy. Closing it leaves the background job running.
+Use a Codex session with local command access. Replace the radio with your own brief.
 
-![Observer showing version 15 of the completed camera](images/viewer_done.png)
+> Use Steam Blender 5.3 and the local Blender AI Studio V0.2.0. Check the current job and preserve unfinished work. Write an independent JSON plan for a tabletop radio using examples/studio-radio.json as a reference. Show the blockout, grille, knobs and antenna, then plastic, metal and glass nodes. Add key, fill and rim lights in sequence and pull back to the complete product. Validate the plan before starting in the foreground. Keep viewing protection on. Bind all control commands to this job ID. Leave my other Blender instances and renders alone.
 
-## 3. What to say to Codex
-
-Use a Codex session with permission to run local commands on the same Windows PC. The add-on does not read chats. For a new conversation, start with this request.
-
-> Use my installed Blender AI Studio add-on for Blender 4.5. Locate the trusted Blender 4.5 executable and the installed blender_ai_studio package. From the package's parent directory, run its bundled Python with `-B -X utf8 -m blender_ai_studio status`. For now, only tell me the task name, saved progress, writer mode and observer version. Before changing anything later, check the task ID, pass it with `--job` and verify the result with status. Leave all other Blender windows, scripts and renders alone.
-
-If the controller is idle, try this.
-
-> Start the camera demo in the foreground. Pause around step 3 and tell me how many steps were saved.
-
-Once a task exists, each row below works as a separate request.
-
-| Say this to Codex | CLI action |
+| Follow-up request | Command and expected result |
 |---|---|
-| Move this task to the background and resume it if paused. | `back`, wait for readiness, then `resume` if paused |
-| Show me a copy while it keeps working in the background. | `watch` |
-| Refresh the copy and tell me which version I am looking at. | `refresh`, check `viewer.step` |
-| Close only the observer. | `close` |
-| Bring the writer back into a window so I can watch. | `front`, check `writer.mode` and `writer.ready` |
-| Pause after this step and keep the window open. | `pause`, wait for `phase` to become `paused` |
-| Continue the paused task. | `resume` |
-| Stop the writer and keep the saved versions. | `stop`, confirm that `writer` is null |
-| Recover the interrupted job from its last checkpoint in the background. | Inspect the error, then `recover --mode back` |
+| Continue in the background | Send `back`, wait for a ready background writer and send `resume` if paused |
+| Show me the latest save without interrupting work | After the first save, send `watch` and confirm `viewer.step` |
+| Update the viewer | Send `refresh` and confirm the new saved step |
+| Close the viewer only | Send `close` and check that `viewer` is empty |
+| Bring back the live process | Send `front` and check `writer.ready` and `writer.mode` |
+| Pause here or resume | Send `pause` or `resume` and check `phase` |
+| What is happening now? | Read `live`, `step`, `total`, `latest` and `events` |
+| Recover the last complete version | Check the error, then send `recover --mode front` |
 
-For manual commands, see the [CLI guide](../README.en.md#local-cli-for-codex). Starting, switching and closing are asynchronous. Confirm the updated status after each request.
+Switching modes starts a new process. A normal handoff preserves the current operation and pause state. The new process verifies the latest complete file and reconstructs the unfinished step. Background processing skips intermediate samples and can finish before a viewer opens. The viewer displays committed saves only. Closing it leaves the writer running.
 
-## 4. Make a different model
+![Viewer with a completed checkpoint](images/viewer_done.png)
 
-Open the [oak desk JSON](../examples/desk.json) on GitHub, use **Download raw file** and choose **载入 JSON 任务** in the controller. The example creates a tabletop and legs, moves and repaints a vase, then adds a light and camera.
+## 4. Run a project outside the add-on
 
-You can also ask Codex for an original plan.
+Extract [studio-radio.json](../examples/studio-radio.json) from the source ZIP. Use **Load JSON project** to select it. This external file uses the same plan interface as any custom project, with 27 steps and 158 instructions. The result contains 48 meshes, three area lights and one camera.
 
-> Use examples/desk.json as a reference. Build a pale oak desk with a dark green vase on the right and a brass lamp on the left. Use eight Blender AI Studio JSON steps three seconds apart. Validate the plan and start it in the foreground only if there is no other unfinished task.
+![Physical material parameters and linked shader nodes in a real viewport](images/project.png)
 
-See the [plan vocabulary](../README.en.md#plan-vocabulary). Mode switching applies to managed plans. It cannot take over existing .blend projects, independent scripts or renders.
+1. Use `box` or `cylinder` to grow a solid from its base. Use `stretch`, `inset`, `extrude` and `bevel` to shape it. Assemble components with `move` and `rotate`. Spheres and tori are swept progressively.
+2. Set `preview` to `rendered` for a Cycles CPU view. A `material` action builds the surface, adds RGB and Value nodes, connects them and changes physical parameters. Use `tune` to adjust reflections, transmission, metallic weight or roughness and `assign` to share the material.
+3. Use `light` for each area light and `relight` to animate position, aim, size, color and power. Use `focus` to frame an object's bounds and `view` to compose a wider shot. Use `camera` to create the scene camera.
+4. Moving previews trade some resolution for interactive CPU denoising. Pause, open a viewer or leave the finished shot still for native resolution with up to 32 samples. Orbiting and zooming restart sampling. GPU resources are still used for display. Choose `solid` for a geometry and base-color preview.
 
-## 5. Save a copy or recover
+![Fill lighting with the viewport restored to full height](images/lighting.png)
 
-- **Editable file.** Click **查看版本文件** and copy the file identified by `status.latest` into your project folder. After a rollback, older files can have the same step number.
-- **Manual edits.** Save a separate file first. A detached window keeps your edits for you to save. Restoring a checkpoint does not merge those changes.
-- **Interruption or corruption.** Check status. Use **从存档恢复** after an interruption. If the latest snapshot fails verification, stop the writer, close the observer and back up any files you need. For example, `recover --version 4 --mode front` redoes the steps after version 4.
-- **Missing panel.** Check the Blender version and open a new window to load the installed add-on. An existing render can stay open.
-- **Missing task.** Confirm that Codex and Blender share the same PC, Windows account and local data directory. The panel runs locally. Generating a plan from chat requires a Codex session with local command access.
+In this Steam run the viewport below was captured about 18 seconds after the last save.
 
-![The writer stops after a manual edit and reminds the user to save a separate file](images/writer_error.png)
+![Refined product view showing the tuning scale and speaker grille](images/final.png)
 
-When reporting issues, share only the relevant error summary. Keep state.json, raw logs, private paths and project files out of public reports.
+If you have a one-shot script, ask Codex to translate the supported work into a plan first. There is no historical reconstruction of edits from an arbitrary script, open .blend file, animation or render. Use a separate editing copy for sculpting, simulations or custom node graphs outside the operation set.
+
+## 5. Run local commands
+
+In PowerShell from the extracted source root, check for an active project first. `validate` does not launch Blender.
+
+```powershell
+.\studio.ps1 status
+.\studio.ps1 validate .\examples\studio-radio.json
+.\studio.ps1 new .\examples\studio-radio.json --mode front
+$s = .\studio.ps1 status | ConvertFrom-Json
+.\studio.ps1 --job $s.id back
+.\studio.ps1 status
+```
+
+Skip `new` if the panel has already started the job. The wrapper searches the main Steam library. Set `$env:BAS_BLENDER` to a trusted `blender.exe` to select another installation. With only the installed add-on, you can invoke its module using Blender's Python.
+
+```powershell
+$exe = (Resolve-Path -LiteralPath (Read-Host 'Full path to a trusted blender.exe without quotes')).Path
+$version = '5.3'
+$py = Join-Path (Split-Path -Parent $exe) "$version\python\bin\python.exe"
+$addons = Join-Path $env:APPDATA "Blender Foundation\Blender\$version\scripts\addons"
+Push-Location -LiteralPath $addons
+try {
+    & $py -B -X utf8 -m blender_ai_studio --blender $exe status
+} finally {
+    Pop-Location
+}
+```
+
+For 4.5 change `$version` to `'4.5'`. Replace `status` with `validate "full-path-to-plan.json"`, `new "full-path-to-plan.json" --mode front` or `--job YOUR_JOB_ID pause`. Check the job ID before issuing controls and read status again to confirm completion.
+
+## 6. Save an editable version and recover
+
+- **Find the product.** Choose **Show saved files**, identify the exact .blend from `latest` and copy it to your project folder. Avoid overwriting the original. Rollbacks may leave multiple files with the same step number.
+- **Take over editing.** The writer pauses and saves the current geometry, materials and lighting as `editable.blend`. It creates `checkpoint.blend` and verifies matching digests before unlocking. Find both files with **Show copy folder**. A failed check leaves protection enabled. **Edit a separate copy** in the viewer detaches only that copy.
+- **Handle a conflict.** Viewing protection intercepts common input events. Direct Python changes or other add-ons can bypass it. If a conflict is detected, save edits to a new file and use **Recover saved step** in the controller. After a crash, stop or editing handoff, recovery restarts at the latest complete step. Manual edits remain separate.
+- **Recover a damaged version.** Stop the writer, close the viewer and back up needed versions. `recover --version 4 --mode front` restarts after version 4. If no step has been saved, recovery begins at the start of the plan.
+- **Storage.** Versioned folders live in `%LOCALAPPDATA%\EVEING\BlenderAIStudio\5.3` and `4.5`. Prior shared jobs remain in `%LOCALAPPDATA%\EVEING\BlenderAIStudio\jobs` without automatic migration. Redact machine paths, tokens and private work before filing an issue.
+
+![A detected external edit detaches the worker and keeps the user's changes](images/writer_error.png)
 
 © 2026 EVEING · [@0399199-stack](https://github.com/0399199-stack) · [GPL-3.0-or-later](../LICENSE)

@@ -29,6 +29,8 @@ def inspect():
             view = area.spaces.active.region_3d
             break
     if "report" not in seen:
+        if role == "writer":
+            bpy.context.window_manager.bas_language = "ZH"
         print("panel", [k for k in dir(r) if "panel" in k], flush=True)
         seen.add("report")
     age = time.monotonic() - started
@@ -55,7 +57,7 @@ def inspect():
             and r.width > 20 and getattr(r, "active_panel_category", "") == "AI Studio"):
         if key + "_settled" not in seen and s["phase"] in ("paused", "done"):
             seen.add(key + "_settled")
-            return .5
+            return 8 if key == "viewer_done" else .5
         print("screenshot", key, r.width, getattr(r, "active_panel_category", None), flush=True)
         bpy.ops.screen.screenshot(filepath=str(test / (key + ".png")))
         seen.add(key)

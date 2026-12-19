@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path.cwd()))
 from blender_ai_studio import bridge as b
 
 original = subprocess.Popen
+b.ROOT = b.profile_root(b.binary_version(sys.argv[1]))
 
 
 def instrument(args, **kwargs):
@@ -26,7 +27,7 @@ def instrument(args, **kwargs):
                      "-P", str(Path(__file__).with_name("inspect_gui.py").resolve())], **kwargs)
 
 
-def wait(check, seconds=30):
+def wait(check, seconds=120):
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         s = b.status()
@@ -56,8 +57,7 @@ def run():
         last = wait(lambda s: s["phase"] == "done")
         b.command("refresh")
         wait(lambda s: s["viewer"]["step"] == last["total"])
-        time.sleep(4)
-        assert (test / "viewer_done.png").exists()
+        wait(lambda s: (test / "viewer_done.png").exists(), seconds=35)
         b.command("close")
         wait(lambda s: not s["viewer"])
         b.command("stop")

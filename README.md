@@ -1,84 +1,81 @@
 # Blender AI Studio
 
-[**下载安装包**](https://github.com/0399199-stack/blender-ai-studio/raw/refs/heads/main/downloads/BlenderAIStudio-0.1.0.zip) · [**图文使用教程**](docs/tutorial.md) · [English](README.en.md) · [任务示例](examples/desk.json) · [测试记录](TESTING.md) · [贡献说明](CONTRIBUTING.md)
+**V0.2.0 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
 
-**Windows x64 · Blender 4.5 LTS · v0.1.0** · [GPL-3.0-or-later](LICENSE)
+[中文图文教程](docs/tutorial.md) · [English](README.en.md) · [真实项目 JSON](examples/studio-radio.json) · [测试记录](TESTING.md) · [构建](PACKAGING.md) · [贡献](CONTRIBUTING.md)
 
-© 2026 EVEING · 作者与维护者 [@0399199-stack](https://github.com/0399199-stack)
+© 2026 EVEING · 作者与维护者 [@0399199-stack](https://github.com/0399199-stack) · [GPL-3.0-or-later](LICENSE)
 
-让 Codex 写一份建模任务，在 Blender 中看着它逐步成形。需要用电脑时切到后台，想看进度时只打开一份独立副本。每步保存一份可重开的 .blend。插件和控制桥接本身不需要 API 密钥、付费服务或网络连接。
+在前台看网格逐面成形、材质节点连线和灯光调整。需要桌面时将制作交给独立后台进程，随时打开已保存的观察副本。面板和命令行共用本机文件桥接，无需网络服务或付费 API。
 
-![Blender AI Studio 的独立观察窗口，海盐相机已保存 15 步](docs/images/viewer_done.png)
+![Steam Blender 5.3.1 中的收音机成品视口](docs/images/final.png)
 
-**第一次用 Codex？** 打开[图文教程里的对话示例](docs/tutorial.md#3-在-codex-里怎么说)，复制第一段给同一台电脑上的 Codex，就能先检查任务，再用中文控制制作。
+## 第一次使用
 
-## 安装与第一次使用
+1. 取本地安装包 `BlenderAIStudio-0.2.0.zip`，保持压缩状态。只有源码时请先[构建](PACKAGING.md)。GitHub 上的旧版下载与本地新版分开。
+2. 在目标版本的 **编辑 → 偏好设置 → 插件 → 右上角菜单 → 从磁盘安装** 选择安装包，勾选 **Blender AI Studio** 并保存偏好。升级前先结束本插件的受管任务。无需重启其他渲染窗口。
+3. 新开该版本的 Blender，在 3D 视图按 **N → AI Studio**。语言默认跟随 Blender，可选简体中文或 English。点 **体验实时建模（演示）** 开始海盐相机，或点 **载入 JSON 任务** 选择 [Cove R1 收音机](examples/studio-radio.json)。
+4. 在制作窗口用中键旋转、Shift 加中键平移、滚轮缩放。手动调整会暂停自动跟随，点 **恢复跟随** 回到制作视角。保护默认开启，点 **接管编辑** 可暂停并取得独立可编辑文件。
+5. 关闭或卸载前，先停止受管制作、关闭观察。到偏好设置取消勾选后移除插件。禁用面板不会终止其他进程或删除存档。
 
-1. 下载 [BlenderAIStudio-0.1.0.zip](https://github.com/0399199-stack/blender-ai-studio/raw/refs/heads/main/downloads/BlenderAIStudio-0.1.0.zip)，无需解压。源码包供开发和命令行使用。若只有源码，可按下节设置 Python，再运行 `& $py -B package.py`。
-2. 在 Blender 4.5 的 **编辑 → 偏好设置 → 插件** 中，打开右上角菜单，选 **从磁盘安装**，选择安装 ZIP，再勾选 **Blender AI Studio**。[Blender 安装说明](https://docs.blender.org/manual/en/4.5/editors/preferences/addons.html)
-3. 鼠标放在 3D 视图上，按 **N**，选 **AI Studio**。点击 **制作海盐相机**。约每两秒完成一步，完整演示共 15 步。也可以选 **载入 JSON 任务**，打开源码内的 [desk.json](examples/desk.json)。
-4. 原窗口作为控制面板，建模在新窗口中进行。可以自由旋转和缩放，任务中的 `view` 步骤会重新取景。按 **暂停制作**，看到“已暂停”后切到后台，在原面板点 **继续制作**。
-5. 至少有一份存档时可点 **打开观察副本**。顶部显示观察版本，进度条显示制作进度。点击 **刷新观察副本** 读取新的完整存档。关闭观察不停止制作。可从原面板切回前台。
-6. 点 **查看版本文件**。要接手编辑，请复制目标 .blend 到自己的工程目录后再打开。制作和观察窗口使用独立工作副本。误改时请先另存，勿覆盖版本文件。
+## 用 Codex 做自己的项目
 
-卸载前先停止制作、关闭观察，确认实例已退出，再到偏好设置取消勾选、展开插件并移除。禁用面板不会自动结束受管实例。存档保留在本机，卸载不会删除。
+> 用我本机 Steam 版 Blender AI Studio V0.2.0 做这个项目，先检查状态。按真实操作写一份新的 JSON 任务，白模、配件、材质节点、三点布光和成品取景都要能看到。先校验，通过后在没有其他未完成任务时从前台开始。只控制这个任务，绑定任务 ID，别动其他工程和渲染。
 
-## 让 Codex 从本机调用
-
-在源码根目录打开 PowerShell。下例让你自选可信的 blender.exe，并复用随附 Python 3.11。指令也可从已安装的 `blender_ai_studio` 文件夹的**上一级**运行。命令行和面板需使用同一个 Windows 账户与本地数据目录。
+在源码根目录用 PowerShell。脚本默认定位 Steam 主库，也可以设置 `$env:BAS_BLENDER` 指向可信的 `blender.exe`。使用 Blender 自带 Python，无需安装第三方包。脚本路径参数相对于源码根目录。
 
 ```powershell
-$env:BAS_BLENDER = (Resolve-Path (Read-Host '输入 blender.exe 完整路径，不加引号')).Path
-$py = Join-Path (Split-Path $env:BAS_BLENDER) '4.5\python\bin\python.exe'
-& $py -B -X utf8 -m blender_ai_studio status
-& $py -B -X utf8 -m blender_ai_studio new --mode front
+.\studio.ps1 status
+.\studio.ps1 validate .\examples\studio-radio.json
+.\studio.ps1 new .\examples\studio-radio.json --mode front
+$s = .\studio.ps1 status | ConvertFrom-Json
+.\studio.ps1 --job $s.id pause
+.\studio.ps1 status
 ```
 
-已从面板开始时跳过最后一行。把下列后缀接到 `& $py -B -X utf8 -m blender_ai_studio` 后。可让 Codex 按表执行并轮询 `status`，每次先匹配当前任务。插件不监听自然语言，Codex 负责生成 JSON 和发命令。
+若脚本执行受限，按[教程](docs/tutorial.md)使用本机 Python 入口。Codex 负责写计划并发起命令，插件不会读取聊天。退出码 0 表示已接受，异步结果请再查 `status`。参数错误返回 2。无活动任务时 `phase` 为 `idle`。
 
-| 需要什么 | 后缀 | 成功判据 |
+| 发给 Codex | 命令 | 确认 |
 |---|---|---|
-| 开始自定义后台任务 | `new examples/desk.json --mode back` | 有新 id，首步提交后 step 大于 0 |
-| 切换前台建模 | `front` | writer.mode 为 front 且 ready 为 true |
-| 切换后台建模 | `back` | writer.mode 为 back 且 ready 为 true，后台做完会退出 |
-| 打开给我看看 | `watch` | viewer.ready 为 true，已有窗口时请求刷新 |
-| 更新或关掉观察窗口 | `refresh` 或 `close` | viewer.step 更新或 viewer 为空 |
-| 暂停或继续 | `pause` 或 `resume` | phase 变为 paused 或已继续执行 |
-| 看状态与日志 | `status` | 读取 step、total、objects、latest、error、events |
-| 停止制作 | `stop` | writer 为空，保留存档与观察窗口 |
-| 中断后恢复 | `recover --mode back` | 从最后提交步骤继续，清除暂停 |
-| 从第 4 步重做后续 | `recover --version 4 --mode front` | 先停止制作并关闭观察，当前进度退回第 4 步 |
-
-退出码 0 表示命令被接受，异步结果以状态为准。失败会在标准错误输出 JSON 并返回 2。若出现 `error`，检查最近事件及任务目录内 `sessions/*/blender.log`，勿反复发起新任务。为避免误控新任务，可绑定任务编号。
-
-```powershell
-$s = & $py -B -X utf8 -m blender_ai_studio status | ConvertFrom-Json
-& $py -B -X utf8 -m blender_ai_studio --job $s.id pause
-```
+| 切换后台，继续制作 | `back`，已暂停时再 `resume` | `writer.mode=back` 且 `ready`，或已完成 |
+| 切回前台 | `front` | `writer.mode=front` 且 `ready` |
+| 打开给我看看 | `watch` | `viewer.ready` 和 `viewer.step` |
+| 刷新观察、关掉观察 | `refresh`、`close` | 观察版本更新、`viewer` 为空 |
+| 暂停、继续 | `pause`、`resume` | `phase` 和 `live` |
+| 停止并保留存档 | `stop` | `writer` 为空 |
+| 从完整存档恢复 | `recover --mode front` | 新制作端从最近完整版本续作 |
+| 从第 4 版重做后续 | `recover --version 4 --mode back` | 先停止制作并关闭观察 |
 
 ## 任务格式
 
-参照[相机](blender_ai_studio/camera.json)和[小桌](examples/desk.json)。UTF-8 JSON 上限 256 KiB。顶层使用 `name`、`interval` 和 `steps`。间隔为每次存档后的等待秒数，范围 0.25 到 60。允许 1 到 80 步，每步包含 `label` 和 1 到 16 个 `ops`，总共至多创建 200 个对象。
+UTF-8 JSON 不超过 256 KiB。顶层 `name`、`interval`、`steps`。每次存档后等待 0.25–60 秒，1–80 步，每步有 `label` 和 1–16 条 `ops`，合计最多 200 个对象。名称使用 1–32 个汉字、字母、数字、空格、下划线、点、连字符或中点，不超过 60 个 UTF-8 字节。对象名唯一。
 
-每个操作都要写 `op`，除 `view` 外还要有 `name`。新对象名不可重复。名称限 1 至 32 字符且不超过 60 个 UTF-8 字节，可用汉字、字母、数字、空格、下划线、点、连字符和中点。
+每条操作有 `op`。除 `view` 和 `preview` 外需要 `name`。除 `assign` 和 `preview` 外可用 `duration` 设置前台动作时长 0.12–15 秒。材质的建图、连线与旧式方体的附加倒角各自占用时间。视口繁忙时实际时长会增加。方括号表示可选字段。
 
-| op | 其他字段 |
-|---|---|
-| box、sphere、cylinder、torus | at、size、color，可选 rot。box 可选 bevel，最大为最短边的一半 |
-| paint | color，作用于已有几何体 |
-| move | at，可选 rot，作用于已有几何体 |
-| light | at、target、power（0–5000）、width（0.01–50），创建面光 |
-| camera | at、target、lens（10–200 mm），最后创建的相机成为场景相机 |
-| view | at、target，调整前台视角，重开时恢复最近一次任务取景 |
+| 操作 | 参数 | 效果 |
+|---|---|---|
+| `box`、`cylinder`、`sphere`、`torus` | `at size color [rot]` | 从底面拉出或逐圈扫出。方体可加 `bevel`，不得超过最短边一半 |
+| `stretch` | `size [anchor]` | 改变局部包围盒尺寸，可固定一侧 |
+| `extrude` | `face distance [taper]` | 沿端面法线挤出 0.001–100，可将新端面缩放 0.1–3 倍 |
+| `inset` | `face factor` | 同平面内插，保留原边长的 0.05–0.98 |
+| `bevel` | `width [segments]` | 连续调节倒角修改器，宽 0.0001–10，1–12 段，交叠由 Blender 限制 |
+| `move`、`rotate` | `at [rot]`、`rot` | 平移、旋转已有几何体 |
+| `paint` | `color` | 替换为基础色材质 |
+| `preview` | `mode [strength]` | `solid` 或 `rendered`。后者启用 Cycles CPU 和环境照明，强度 0–3 |
+| `material` | `finish color`、可选物理参数 | `metal`、`plastic`、`glass`，逐步创建并连接颜色、粗糙度、Principled BSDF 和输出节点 |
+| `tune`、`assign` | 至少一项颜色或物理参数、`source` | 调节或共享已有节点材质。共享对象会一起变化 |
+| `light`、`relight` | `at target power width [color]` | 新建或调整面光，0–5000 W，宽 0.01–50 |
+| `view`、`focus` | `at target`、`[direction] [distance]` | 整体取景、跟随对象包围盒。`view` 加 `duration` 平滑运镜，首次定位直接就位 |
+| `camera` | `at target lens` | 创建 10–200 mm 场景相机，最后一台生效 |
 
-坐标均为三元数组，范围 −100 至 100，视点与目标相距至少 0.01。size 三轴范围 0.001 至 100，圆柱沿本地 Z 轴，圆环第三项是截面缩放基准。rot 为 XYZ 欧拉角，单位度，范围 −360 至 360。颜色使用不带井号的六位 sRGB 值。
+`at`、`target`、`direction` 是三维数组，每项在 −100 至 100 之间。`size` 每项 0.001–100，圆柱沿局部 Z 轴，圆环第三项控制截面高度比例。`rot` 为 XYZ 欧拉角，单位度，范围 ±360。`face` 和 `anchor` 使用局部 `+X`、`-X`、`+Y`、`-Y`、`+Z`、`-Z`。挤出与内插支持方体唯一平整端面和圆柱两端。`color` 为六位 sRGB 十六进制，不含井号。物理参数 `roughness`、`metallic`、`specular`、`transmission` 各 0–1，`ior` 为 1–3。`validate` 检查语法与引用，实际几何仍由 Blender 验证。
 
-## 存档与安全边界
+## 存档与边界
 
-- 只管理由本工具创建的分步任务。同一账户当前只控制一个任务，最多一个制作端和一个观察端。后台进程无法原地变成 GUI。交接会在步骤边界另启实例，核验版本再继续。现有渲染、任意脚本和外部工程不参与。
-- 状态与日志在 `%LOCALAPPDATA%\EVEING\BlenderAIStudio`。每个任务有 `jobs/<id>/plan.json`、逐步存档、独立的会话目录。每步生成快照，再原子替换状态索引。只认索引中校验通过的版本。强制中断可能留下未提交文件。回退会重置当前索引并重做后续，原文件可能仍在目录中，按 `latest` 找当前存档。开始新任务会切换当前索引，旧文件需自行打开。没有自动清理，请留意磁盘空间。
-- 本机文件锁、随机实例令牌与进程号约束写入。无监听端口、远程执行、脚本入口、任务指定文件路径或进程扫描。桥接信任同一账户和它的私有本地目录，无法防御已控制该账户的程序。不要共享状态目录，不要将日志、状态或工作副本提交到 Git。只使用可信源码及 Blender 程序。
-- 暂停、切换和停止在安全步骤边界生效。启动超过 30 秒且没有实例锁可标记为中断。已连接后 6 秒无心跳会提示等待响应，持锁时不会强行抢占。关闭制作窗口后可显式恢复。手动编辑检测覆盖 Blender 脏标记、编辑模式、文件及常用对象属性，无法保证识别所有第三方脚本或底层数据修改。恢复不会合并改动。
-- 受管实例使用独立配置、离线模式、禁用自动脚本、较低进程优先级和 `-t 1`。前台及观察仍需要显卡显示。未提供 GPU 限额、渲染队列、任意 Python 执行、单对象回滚或自由文本生成模型。
+- 每个 Windows 账户、每个 Blender 主次版本独立管理一个任务、一个制作端和一个观察端。前后台交接会启动新进程，读回已校验的完整存档并重建当前未完成动作。前台可在动作中暂停，后台按完整步骤处理。意外中断、停止或接管后只能从完整存档恢复。观察只读取已提交版本。
+- 状态在 `%LOCALAPPDATA%\EVEING\BlenderAIStudio\<版本>`。旧版共享目录原样保留。`jobs\<id>` 包含计划、版本、独立会话和接管副本。新任务只替换当前索引。回退后同一编号可能有多份文件，按 `latest` 查找当前存档。无自动清理。
+- 观看保护只过滤受管窗口的常见输入。Python 直接写入、其他插件、系统操作及所有底层改动无法一概拦截。检测到编辑后会脱离控制，先另存再恢复。手动修改不会合并回任务。
+- 计划采用允许列表，不接受 Python、任意读写路径或远程命令。文件锁、随机令牌和进程身份限制写入。信任当前 Windows 账户及本地目录。不要共享状态、令牌或个人日志。
+- 仅支持插件管理的任务。无法把任意运行中的脚本、渲染或 .blend 工程原地转成受管任务。后台无法直接变成 GUI。受管实例采用独立配置、离线模式、禁止自动执行、较低优先级和 Cycles CPU 预览。后台使用单线程。前台和观察窗口在 16 个及以上逻辑处理器的机器上各使用两条预览线程，其余各用一条。窗口仍需图形显示资源，不提供 GPU 配额、渲染队列或局部版本合并。
 
-[验证范围和重跑步骤](TESTING.md) · [打包与校验](PACKAGING.md) · [版权声明](COPYRIGHT.md) · [第三方声明](THIRD_PARTY.md)
+[版权声明](COPYRIGHT.md) · [第三方声明](THIRD_PARTY.md)

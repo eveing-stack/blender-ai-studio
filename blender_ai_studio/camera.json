@@ -1,10 +1,13 @@
 {
   "name": "海盐相机",
-  "interval": 2,
+  "interval": 0.85,
   "steps": [
     {"label": "搭建圆角机身", "ops": [
       {"op":"view","at":[3,-8.4,3.7],"target":[0,0,1.55]},
-      {"op":"box","name":"Body","at":[0,0,1.33],"size":[4.3,1.4,2.48],"color":"FFF2DC","bevel":0.22}
+      {"op":"box","name":"Body","at":[0,0,0.39],"size":[1.45,1.4,0.6],"color":"FFF2DC","duration":1.4},
+      {"op":"stretch","name":"Body","size":[4.3,1.4,0.6],"anchor":"-Z","duration":2.3},
+      {"op":"extrude","name":"Body","face":"+Z","distance":1.88,"duration":2.8},
+      {"op":"bevel","name":"Body","width":0.22,"segments":6,"duration":2.2}
     ]},
     {"label": "包覆青绿色外壳", "ops": [
       {"op":"paint","name":"Body","color":"25847D"},
@@ -78,13 +81,20 @@
       {"op":"torus","name":"Loop 1","at":[2.39,0,1.87],"size":[0.47,0.47,0.6],"rot":[90,0,0],"color":"F2DDAF"}
     ]},
     {"label": "调整主光和轮廓光", "ops": [
+      {"op":"preview","mode":"rendered","strength":0.55},
+      {"op":"material","name":"Top","finish":"metal","color":"F2DDAF","roughness":0.28,"duration":1.8},
+      {"op":"assign","name":"Bottom","source":"Top"},
+      {"op":"material","name":"Focus","finish":"plastic","color":"30404B","roughness":0.21,"duration":1.7},
+      {"op":"focus","name":"Glass","direction":[1,-4,1],"distance":5.2,"duration":1.4},
+      {"op":"material","name":"Glass","finish":"glass","color":"71BCD8","transmission":0.84,"duration":2.2},
+      {"op":"view","at":[3,-8.4,3.7],"target":[0,-0.2,1.55],"duration":1.6},
       {"op":"light","name":"Key","at":[-3,-5,6],"target":[0,0,1.4],"power":680,"width":5},
       {"op":"light","name":"Edge","at":[2.5,3,4.5],"target":[0,0,1.4],"power":500,"width":3},
       {"op":"light","name":"Fill","at":[4,-4,2.5],"target":[0,0,1.4],"power":240,"width":3}
     ]},
     {"label": "完成相机取景", "ops": [
       {"op":"camera","name":"Studio Camera","at":[3.7,-11.8,5.7],"target":[0,-0.25,1.45],"lens":55},
-      {"op":"view","at":[3.3,-7.4,4.3],"target":[0,-0.2,1.45]}
+      {"op":"view","at":[3.3,-7.4,4.3],"target":[0,-0.2,1.45],"duration":1.8}
     ]}
   ]
 }

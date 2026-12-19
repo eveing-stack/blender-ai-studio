@@ -1,78 +1,85 @@
 # Blender AI Studio
 
-[**Download add-on**](https://github.com/0399199-stack/blender-ai-studio/raw/refs/heads/main/downloads/BlenderAIStudio-0.1.0.zip) · [**Illustrated guide**](docs/tutorial.en.md) · [中文](README.md) · [Example](examples/desk.json) · [Verification](TESTING.md) · [Contributing](CONTRIBUTING.md)
+**V0.2.0 · Windows x64 · Steam Blender 5.3.1 / Blender 4.5.3 LTS**
 
-**Windows x64 · Blender 4.5 LTS · v0.1.0** · [GPL-3.0-or-later](LICENSE)
+[English walkthrough](docs/tutorial.en.md) · [简体中文](README.md) · [External project](examples/studio-radio.json) · [Tests](TESTING.md) · [Build](PACKAGING.md) · [Contributing](CONTRIBUTING.md)
 
-© 2026 EVEING · Author and maintainer [@0399199-stack](https://github.com/0399199-stack)
+© 2026 EVEING · Author and maintainer [@0399199-stack](https://github.com/0399199-stack) · [GPL-3.0-or-later](LICENSE)
 
-Watch a model take shape, hand off to a background Blender process, or inspect an independent copy of the latest completed step. Codex can prepare a bounded JSON plan and invoke the local CLI. The Chinese sidebar and CLI share one local task. The add-on requires no API key, paid service, network listener or external Python packages.
+Inspect a mesh as its faces move, follow live material node edits and watch the lighting develop. Continue in a separate background process or open the latest completed checkpoint in a viewer. The panel and command line share a local mailbox. They require no network service or paid API.
 
-![Camera demo at step 15 in the independent observer](docs/images/viewer_done.png)
+![Final viewport of the external Cove R1 project in Steam Blender](docs/images/final.png)
 
-**New to Codex?** Copy the [first prompt in the guide](docs/tutorial.en.md#3-what-to-say-to-codex) into a Codex session on the same PC to check the current task before switching modes.
+## Getting started
 
-## Install and try the camera demo
+1. Keep `BlenderAIStudio-0.2.0.zip` compressed. [Build the local version](PACKAGING.md) if you have only the source. The older public download is a separate release.
+2. In the target Blender version, choose **Edit → Preferences → Add-ons → menu → Install from Disk**. Select the add-on ZIP, enable **Blender AI Studio** and save preferences. Stop managed workers before upgrading. Existing render processes can stay open.
+3. Open a new Blender window. In the 3D View press **N → AI Studio**. Choose **Follow Blender**, **简体中文** or **English**. Start with **Try live modeling (demo)** or **Load JSON project** and the [radio plan](examples/studio-radio.json).
+4. Orbit with the middle mouse button, pan with Shift and middle mouse, and zoom with the wheel. Moving the view suspends automatic framing. **Resume following** returns to the current shot. **Take over editing** pauses the writer and verifies an independent editable copy.
+5. Before removing the add-on, stop the writer and close its viewer. Disable and remove it in Preferences. Disabling a panel leaves independent workers and saved files intact.
 
-1. In Blender 4.5, go to **Edit → Preferences → Add-ons → top-right menu → Install from Disk**. Pick [BlenderAIStudio-0.1.0.zip](https://github.com/0399199-stack/blender-ai-studio/raw/refs/heads/main/downloads/BlenderAIStudio-0.1.0.zip) without extracting it and enable **Blender AI Studio**. Keep the separate source archive for development. [Blender instructions](https://docs.blender.org/manual/en/4.5/editors/preferences/addons.html)
-2. In a 3D View, press **N → AI Studio → 制作海盐相机**. A separate window builds a camera in 15 steps, waiting two seconds after each save. Orbit or zoom freely between scripted views. The original window is a controller. To use a different plan choose **载入 JSON 任务** and select [desk.json](examples/desk.json).
-3. Click **暂停制作** to pause and wait for **已暂停**. Click **切换到后台** and then **继续制作** in the original panel. Choose **打开观察副本** after the first save. **刷新观察副本** reloads the latest committed step. The observer version and writer progress can differ. **关闭观察** closes the copy independently. **切换到前台** returns to a new foreground window.
-4. Use **查看版本文件** to find snapshots. Copy a .blend into a separate working directory before editing it. The managed windows work on disposable copies. Save manual edits separately if the window detaches.
-5. Before uninstalling, stop the writer and close the observer. Verify both are offline. Disable the add-on, expand its preferences entry and remove it. Disabling the controller does not stop existing workers or delete local projects.
+## Drive a real project from Codex
 
-## Local CLI for Codex
+> Use the installed Steam version of Blender AI Studio V0.2.0. Check status first. Write a new JSON plan for my project, including blockout, details, material nodes, three-point lighting and a final shot. Validate it before starting in the foreground. Respect any unfinished job and bind subsequent commands to the new job ID. Leave other Blender projects and renders alone.
 
-Open PowerShell at the extracted source root or the parent of the installed `blender_ai_studio` package. Use the same Windows account and local app data as the panel. The example uses Blender's bundled Python 3.11 and asks for a trusted executable. If building from source, run `& $py -B package.py` after setting the two variables.
+In PowerShell from the source root, use the default Steam library or set `$env:BAS_BLENDER` to a trusted `blender.exe`. The local script uses Blender's bundled Python. File arguments are relative to the source root.
 
 ```powershell
-$env:BAS_BLENDER = (Resolve-Path (Read-Host 'Full path to blender.exe without quotes')).Path
-$py = Join-Path (Split-Path $env:BAS_BLENDER) '4.5\python\bin\python.exe'
-& $py -B -X utf8 -m blender_ai_studio status
-& $py -B -X utf8 -m blender_ai_studio new --mode front
+.\studio.ps1 status
+.\studio.ps1 validate .\examples\studio-radio.json
+.\studio.ps1 new .\examples\studio-radio.json --mode front
+$s = .\studio.ps1 status | ConvertFrom-Json
+.\studio.ps1 --job $s.id pause
+.\studio.ps1 status
 ```
 
-Skip the last line if the panel already started a task. Append one of the following commands to `& $py -B -X utf8 -m blender_ai_studio`. Codex translates requests into these explicit commands. The add-on does not listen for natural language.
+The [walkthrough](docs/tutorial.en.md) also shows direct Python invocation. Codex writes the plan and issues commands. The add-on has no access to chat. A successful exit acknowledges the request. Read `status` until the expected change appears. Invalid requests return exit code 2.
 
-| Intent | Command | Check |
+| Intent | Command | Verify |
 |---|---|---|
-| Start custom task | `new examples/desk.json --mode back` | New id, then step above zero |
-| Switch mode | `front` or `back` | writer.mode and writer.ready, or a finished background job |
-| Inspect | `watch` | viewer.ready, an existing viewer refreshes |
-| Refresh or close viewer | `refresh` or `close` | viewer.step advances or viewer becomes null |
-| Pause or resume | `pause` or `resume` | phase becomes paused or processing continues |
-| Inspect progress | `status` | step, total, objects, latest, error, events |
-| Stop writer only | `stop` | writer becomes null, checkpoints remain |
-| Recover | `recover --mode back` | Restarts from the last commit with pause cleared |
-| Roll back | `recover --version 4 --mode front` | Stop the writer and close the viewer first. Resume after step 4 |
+| Continue in background | `back`, then `resume` if paused | Ready background writer or completed project |
+| Bring back the live window | `front` | Ready foreground writer |
+| Check the latest save | `watch` | `viewer.ready` and `viewer.step` |
+| Refresh or close viewer | `refresh` or `close` | New viewer step or empty viewer |
+| Pause or resume | `pause` or `resume` | `phase` and `live` |
+| Stop and retain versions | `stop` | Empty writer |
+| Recover | `recover --mode front` | Writer restarts at the last committed step |
+| Redo work after version 4 | `recover --version 4 --mode back` | Stop the writer and close the viewer first |
 
-Exit code 0 indicates command acceptance. Poll status for the actual result. Rejected commands return 2 and a JSON error on stderr. Check events and `sessions/*/blender.log` on failure. Bind mutations to the current job to avoid controlling a later one.
+## Plan reference
 
-```powershell
-$s = & $py -B -X utf8 -m blender_ai_studio status | ConvertFrom-Json
-& $py -B -X utf8 -m blender_ai_studio --job $s.id pause
-```
+Use UTF-8 JSON up to 256 KiB. Top-level fields are `name`, `interval` (0.25–60 seconds between saved steps) and `steps`. A plan contains 1–80 steps, each with a `label` and 1–16 `ops`. Create up to 200 uniquely named objects. Names accept 1–32 word characters, spaces, dots, hyphens or middle dots, up to 60 UTF-8 bytes.
 
-## Plan vocabulary
+Every action has `op` and, except for `view` and `preview`, a `name`. Optional `duration` controls nominal foreground motion from 0.12 to 15 seconds, except for `preview` and `assign`. Node setup, connections and inline box bevels take additional time. Slow viewports can extend the duration. Brackets mark optional fields.
 
-A UTF-8 JSON plan up to 256 KiB contains `name`, `interval` (0.25–60 seconds after a checkpoint), and 1–80 `steps`. Each step contains a `label` and 1–16 `ops`. A plan can create up to 200 objects. Each operation needs `op` and, except for `view`, a `name`. Names are unique on creation, 1–32 characters and up to 60 UTF-8 bytes. Use letters, numbers, spaces, underscores, periods, hyphens or middle dots.
+| Operation | Parameters | Effect |
+|---|---|---|
+| `box`, `cylinder`, `sphere`, `torus` | `at size color [rot]` | Extrude a base or sweep a profile. A box allows `bevel` up to half the shortest edge |
+| `stretch` | `size [anchor]` | Resize the local bounding box with an optional fixed side |
+| `extrude` | `face distance [taper]` | Extrude along a local normal by 0.001–100 and scale the end by 0.1–3 |
+| `inset` | `face factor` | Retain 0.05–0.98 of the original edge length |
+| `bevel` | `width [segments]` | Animate a bevel modifier, width 0.0001–10 and 1–12 segments. Blender clamps overlap |
+| `move`, `rotate` | `at [rot]`, `rot` | Move or rotate existing geometry |
+| `paint` | `color` | Replace the surface with a basic color |
+| `preview` | `mode [strength]` | Choose `solid` or `rendered`. Rendered mode uses Cycles CPU with environment strength 0–3 |
+| `material` | `finish color` plus optional parameters | Choose `metal`, `plastic` or `glass`. Build and link RGB, roughness, Principled BSDF and output nodes |
+| `tune`, `assign` | Color or physical parameters, `source` | Tune or share a node material. Shared objects update together |
+| `light`, `relight` | `at target power width [color]` | Create or adjust an area light, 0–5000 W and width 0.01–50 |
+| `view`, `focus` | `at target`, `[direction] [distance]` | Frame a shot or an object's bounds. Add `duration` for smooth view changes after the first shot |
+| `camera` | `at target lens` | Create a 10–200 mm scene camera. The last one becomes active |
 
-| Operation | Additional fields |
-|---|---|
-| box, sphere, cylinder, torus | at, size, color, optional rot. A box can have bevel up to half the shortest edge |
-| paint | color for a previous shape |
-| move | at, optional rot for a previous shape |
-| light | at, target, power (0–5000), width (0.01–50) for an area light |
-| camera | at, target, lens (10–200 mm). Last camera becomes active |
-| view | at, target. Sets the viewport and replays the latest plan view on reload |
+Vectors have three components. `at`, `target` and `direction` use −100 through 100. Each `size` component is 0.001–100. Cylinders run along local Z and the third torus dimension scales the tube height. `rot` is XYZ Euler rotation in degrees, ±360. Signed local axes `+X`, `-X`, `+Y`, `-Y`, `+Z` and `-Z` specify `face` or `anchor`. Extrude and inset require a unique flat box end or a cylinder cap. Colors are six-digit sRGB hex without a hash. `roughness`, `metallic`, `specular` and `transmission` range from 0 to 1. `ior` ranges from 1 to 3. Validation checks syntax and references. Blender checks actual geometry during execution.
 
-Coordinates are XYZ arrays in the range −100 to 100, with at least 0.01 between eye and target. Size components are 0.001–100. Cylinders use local Z. The third torus size scales its cross section along Z. Rotation uses XYZ Euler degrees from −360 to 360. Use six sRGB hex digits without a leading hash. See the [camera plan](blender_ai_studio/camera.json).
+## Scope and storage
 
-## Boundaries and storage
+Each Windows account and Blender major/minor version has an independent current job with one writer and one viewer. Mode changes launch another process, verify saved data and reconstruct only the unfinished step. The foreground pauses within an action. The background commits whole steps. Recovery, explicit stops and editing handoffs return to complete checkpoints. A viewer can only load committed files.
 
-- One current task per Windows profile, one writer and one independent observer. A background process cannot turn into a GUI in place. Switching starts a new managed process at a step boundary. Existing renders, external projects and arbitrary scripts cannot join this workflow.
-- State resides under `%LOCALAPPDATA%\EVEING\BlenderAIStudio`. Each `jobs/<id>` contains the plan, snapshots and isolated sessions. Each successful step creates a snapshot before atomically replacing the state index. A crash may leave uncommitted files. Rollback resets the active history and redoes later steps. Use `latest` to locate the current file. A new job replaces the active index. Older files remain available for manual opening. Monitor disk space, as there is no automatic cleanup.
-- Local file locks, random instance tokens and process IDs control ownership. No network listener, process scan or plan-supplied code or file paths. The Windows account, its local directory, the Blender executable and the installed code must be trusted. Keep state files, logs and working copies private.
-- Pause, handoff and stop apply between steps. A missing startup lease can be reported after 30 seconds. A missing heartbeat after six seconds indicates a delayed response. A live lock prevents forced takeover. Manual edits are checked through Blender's dirty flag, mode, file identity and common object properties. Some low-level or third-party changes can escape detection. Recovery never merges manual edits.
-- Managed processes use isolated settings, offline mode, disabled automatic scripts, below-normal priority and `-t 1`. GUI windows still use graphics resources. No GPU quota, render queue, per-object rollback, arbitrary Python execution or built-in AI model is included.
+Data lives under `%LOCALAPPDATA%\EVEING\BlenderAIStudio\<version>`. Older shared jobs remain in place. Each `jobs\<id>` contains a plan, versions, sessions and any editing copies. New jobs replace the current index. Rollbacks can leave multiple files with the same step number. Follow `latest` and manage disk space manually.
 
-[Verification](TESTING.md) · [Packaging](PACKAGING.md) · [Copyright](COPYRIGHT.md) · [Third-party notices](THIRD_PARTY.md)
+Protection filters common inputs in managed windows. Direct Python writes, other add-ons and low-level changes can bypass it. Detected edits detach the session. Save edits separately before recovering. Manual changes are never merged automatically.
+
+The local bridge trusts the current account and its private directory. File locks, random tokens and process identity constrain writes. Plans cannot supply Python, arbitrary output paths or remote commands. Keep tokens, logs and working folders private.
+
+Existing scripts, arbitrary .blend files and renders cannot join a managed task in place. Workers use isolated settings, offline mode, disabled auto-execution and low priority. The background writer uses one thread. For Cycles CPU previews, each foreground writer or viewer uses two threads on systems with at least 16 logical processors, otherwise one. GUI drawing still uses graphics resources. GPU quotas, render queues and partial version merges are outside this release.
+
+[Copyright](COPYRIGHT.md) · [Third-party notices](THIRD_PARTY.md)

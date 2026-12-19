@@ -23,8 +23,30 @@ if args[0] == "install":
     from blender_ai_studio import ui
     assert bpy.app.timers.is_registered(ui.update)
     assert ui.bridge.status()["phase"] == "idle"
+    prefs_view, wm = bpy.context.preferences.view, bpy.context.window_manager
+    prefs_view.language = "zh_HANS"
+    ui.update()
+    assert wm.bas_language == "AUTO" and ui.tr("已暂停") == "已暂停"
+    wm.bas_language = "EN"
+    assert ui.tr("已暂停") == "Paused" and prefs_view.language == "zh_HANS"
     assert len(bpy.context.scene.objects) == 3
     assert "FINISHED" in bpy.ops.wm.save_userpref()
+elif args[0] == "language":
+    from blender_ai_studio import ui
+    prefs_view, wm = bpy.context.preferences.view, bpy.context.window_manager
+    ui.update()
+    assert wm.bas_language == "EN" and prefs_view.language == "zh_HANS"
+    assert ui.tr("已暂停") == "Paused"
+    wm.bas_language = "AUTO"
+    assert ui.tr("已暂停") == "已暂停"
+    prefs_view.language = "en_US"
+    ui.update()
+    assert ui.tr("已暂停") == "Paused"
+    wm.bas_language = "ZH"
+    assert ui.tr("已暂停") == "已暂停" and prefs_view.language == "en_US"
+    wm.bas_language = "AUTO"
+    assert ui.tr("已暂停") == "Paused"
+    print("PASS auto, override, restart, reset", flush=True)
 elif args[0] == "uninstall":
     assert name in bpy.context.preferences.addons
     from blender_ai_studio import ui
@@ -36,6 +58,10 @@ elif args[0] == "uninstall":
         assert "FINISHED" in prefs.addon_remove(module=name)
     assert not module.exists()
     assert "FINISHED" in bpy.ops.wm.save_userpref()
+elif args[0] == "geometry":
+    sys.path.insert(0, str(Path(__file__).parent))
+    import geometry
+    geometry.run()
 elif args[0] == "desk":
     bpy.ops.wm.open_mainfile(filepath=args[1], load_ui=False, use_scripts=False)
     scene = bpy.context.scene
@@ -53,6 +79,9 @@ elif args[0] == "verify":
             assert scene.camera and scene.camera.data.lens == 55
             assert sum(o.type == "LIGHT" for o in scene.objects) == 3
             assert scene.objects["Body"].active_material.name == "BAS_25847D"
+            assert scene.objects["Top"].active_material.metallic == 1
+            assert scene.objects["Bottom"].active_material == scene.objects["Top"].active_material
+            assert len(scene.objects["Glass"].active_material.node_tree.links) == 3
             print("VERIFIED", len(checks), len(scene.objects))
 else:
     raise ValueError("Unsupported operation")

@@ -10,17 +10,20 @@ import sys
 BASE = Path(__file__).resolve().parent
 OUT = BASE / "outputs"
 MOD = "blender_ai_studio"
-NAME = "BlenderAIStudio-0.1.0"
+NAME = "BlenderAIStudio-0.2.0"
 PLUGIN = [f"{MOD}/{x}" for x in ("__init__.py", "__main__.py", "boot.py", "bridge.py",
-                                 "plan.py", "scene.py", "worker.py", "ui.py", "camera.json")]
+                                 "plan.py", "scene.py", "modeling.py", "studio.py", "worker.py", "ui.py",
+                                 "guard.py", "language.py", "camera.json", "lamp.json")]
 NOTICES = ["LICENSE", "COPYRIGHT.md", "THIRD_PARTY.md"]
 SOURCE = PLUGIN + NOTICES + [
     ".gitignore", ".gitattributes", "README.md", "README.en.md", "CONTRIBUTING.md", "PACKAGING.md",
-    "package.py", "TESTING.md", "examples/desk.json", "docs/tutorial.md", "docs/tutorial.en.md",
-    "docs/images/start.png", "docs/images/writer_paused.png",
-    "docs/images/viewer_done.png", "docs/images/writer_error.png",
+    "package.py", "studio.ps1", "TESTING.md", "examples/desk.json", "examples/studio-radio.json",
+    "docs/tutorial.md", "docs/tutorial.en.md",
+    *["docs/images/" + name + ".png" for name in (
+        "start", "english", "writer_paused", "viewer_done", "writer_error", "project", "lighting", "final")],
     *["tests/" + name + ".py" for name in (
-        "desktop", "sandbox", "addon", "accept", "gui", "inspect_gui", "test_bridge")],
+        "desktop", "sandbox", "addon", "accept", "geometry", "gui", "inspect_gui", "test_bridge",
+        "protection", "inspect_protection", "project", "inspect_project")],
 ]
 
 
